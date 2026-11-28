@@ -1,0 +1,1838 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#557A2C">
+<title>Saku</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-0.3px}
+a{color:#557A2C}a:hover{color:#3E5620}
+button{font-family:inherit;cursor:pointer}
+</style>
+
+
+<style>
+html,body{margin:0;background:#E9E3D3}
+#app{display:flex;justify-content:center}
+@media (max-width: 500px){ #app > div{width:100% !important;height:100dvh !important} body{background:transparent} }
+@media (min-width: 501px){ #app{padding:24px 0} #app > div{border-radius:36px;box-shadow:0 10px 40px rgba(0,0,0,.18)} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="dc-template"><div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; font-family: DM Sans, system-ui, sans-serif; background: {{t.bg}}; color: {{t.text}}; overflow: hidden">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px">
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V17" stroke="{{t.primary}}" stroke-width="2.4" stroke-linecap="round"></path><path d="M16 21c-4 0-7-2-8-6 4 0 7 2 8 6z" fill="{{t.primary}}"></path><path d="M16 17c-3-1.5-4.5-4.5-3.5-9 2 1 3.2 2.6 3.5 4.2.3-1.6 1.5-3.2 3.5-4.2 1 4.5-.5 7.5-3.5 9z" fill="{{t.accent}}"></path></svg>
+<span style="font-size: 26px; font-weight: 800; font-family: Fraunces, Georgia, serif; color: {{t.logo}}">saku</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: {{t.primary}}; color: {{t.onPrimary}}">{{levelBadge}}</span>
+<button onClick="{{toggleDark}}" aria-label="{{themeLabel}}" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid {{t.border}}; background: {{t.card}}; color: {{t.text}}; display: flex; align-items: center; justify-content: center; padding: 0">
+<sc-if value="{{dark}}" hint-placeholder-val="{{ false }}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+</sc-if>
+<sc-if value="{{light}}" hint-placeholder-val="{{ true }}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+</sc-if>
+</button>
+</div>
+</div>
+
+<div style="flex: 1; overflow-y: auto; padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div>
+<p style="margin: 0; font-size: 15px; color: {{t.muted}}">Hallo! Schön, dass du da bist.</p>
+<h1 style="margin: 2px 0 0; font-size: 26px; font-weight: 800; line-height: 1.2">Jeder kleine Schritt zählt.</h1>
+</div>
+
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px">
+<p style="margin: 0; font-size: 17px; font-weight: 700">Was hast du heute Kleines Veganes gegessen?</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="4">
+<button onClick="{{c.pick}}" style="min-height: 40px; padding: 8px 14px; border-radius: 999px; border: none; font-size: 14px; font-weight: 700; background: {{c.bg}}; color: {{c.fg}}">{{c.label}}</button>
+</sc-for>
+<button style="min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1.5px dashed {{t.accentLine}}; background: transparent; font-size: 14px; font-weight: 700; color: {{t.text}}">+ Eigenes</button>
+</div>
+<sc-if value="{{hasPicked}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 12px 0 0; font-size: 14px; font-weight: 700; color: {{t.primaryText}}">Stark! Deine Knospe ist heute wieder ein Stück gewachsen.</p>
+</sc-if>
+</div>
+
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px">
+<sc-if value="{{noCook}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 17px; font-weight: 700">Keine Idee fürs Essen?</p>
+<p style="margin: 4px 0 12px; font-size: 14px; line-height: 1.45; color: {{t.muted}}">Saku schaut, was du zuhause hast, und schlägt dir ein Rezept vor.</p>
+<button onClick="{{suggestCook}}" style="width: 100%; min-height: 50px; border-radius: 14px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-size: 16px; font-weight: 800">Was koche ich heute?</button>
+</sc-if>
+<sc-if value="{{hasCook}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 13px; font-weight: 800; color: {{t.muted}}">HEUTE VORGESCHLAGEN</p>
+<p style="margin: 4px 0 2px; font-size: 19px; font-weight: 800">{{cook.name}}</p>
+<p style="margin: 0; font-size: 13px; color: {{t.muted}}">{{cook.meta}}</p>
+<p style="margin: 8px 0 0; font-size: 14px; font-weight: 700; color: {{cook.color}}">{{cook.homeText}}</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px">
+<button onClick="{{nextCook}}" style="min-height: 46px; border-radius: 12px; border: 1px solid {{t.border}}; background: transparent; color: {{t.text}}; font-size: 14px; font-weight: 800">Anderer Vorschlag</button>
+<button onClick="{{cook.open}}" style="min-height: 46px; border-radius: 12px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 14px; font-weight: 800">Zum Rezept</button>
+</div>
+</sc-if>
+</div>
+
+<div style="background: {{t.primary}}; color: {{t.onPrimary}}; border-radius: 20px; padding: 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 14px; font-weight: 600">Deine Knospe wächst</span>
+<span style="font-size: 13px; font-weight: 600">{{levelOfTen}}</span>
+</div>
+<p style="margin: 4px 0 10px; font-size: 24px; font-weight: 800">{{streakText}}</p>
+<div style="height: 10px; border-radius: 999px; background: {{t.barTrack}}">
+<div style="height: 10px; border-radius: 999px; width: {{progress}}; background: {{t.accentOnPrimary}}"></div>
+</div>
+<p style="margin: 8px 0 0; font-size: 13px">Joker-Tage übrig: 2 · Ein Ausrutscher ist kein Ding.</p>
+</div>
+
+</div>
+</sc-if>
+
+<sc-if value="{{isTracker}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<button onClick="{{closeTracker}}" style="align-self: flex-start; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid {{t.border}}; background: {{t.card}}; color: {{t.text}}; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Mein Weg
+</button>
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">Eingewöhnungs-Tracker</h1>
+<p style="margin: 2px 0 0; font-size: 14px; color: {{t.muted}}">Halt fest, wie dir Neues schmeckt, und schau, wie es anderen ging.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{trProducts}}" as="p" hint-placeholder-count="2">
+<button onClick="{{p.pick}}" style="min-height: 40px; padding: 6px 14px; border-radius: 999px; border: none; font-size: 14px; font-weight: 800; background: {{p.bg}}; color: {{p.fg}}">{{p.label}} · {{p.week}}</button>
+</sc-for>
+</div>
+
+<div style="border-radius: 18px; padding: 14px 16px; background: {{t.okBg}}; color: {{t.primaryText}}">
+<p style="margin: 0; font-size: 15px; font-weight: 800">{{trSummary}}</p>
+<p style="margin: 2px 0 0; font-size: 12px; font-weight: 700">Beispielzahlen</p>
+</div>
+
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 16px; font-weight: 800">Wie schmeckt dir {{trName}} jetzt?</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{trRatings}}" as="r" hint-placeholder-count="3">
+<button onClick="{{r.pick}}" style="min-height: 44px; padding: 0 4px; border-radius: 12px; border: 1.5px solid {{r.border}}; font-size: 13px; font-weight: 800; background: {{r.bg}}; color: {{r.fg}}">{{r.label}}</button>
+</sc-for>
+</div>
+<label for="tr-note" style="font-size: 13px; font-weight: 700">Deine Notiz</label>
+<textarea id="tr-note" rows="2" placeholder="Im Kaffee schon besser als letzte Woche." value="{{trText}}" onChange="{{onTrText}}" style="box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid {{t.border}}; background: {{t.bg}}; color: {{t.text}}; font-family: inherit; font-size: 15px; line-height: 1.45; resize: vertical"></textarea>
+<button onClick="{{togglePublic}}" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px; border: none; background: transparent; color: {{t.text}}; text-align: left">
+<span style="font-size: 14px; font-weight: 700">Öffentlich teilen<br><span style="font-size: 12px; font-weight: 600; color: {{t.muted}}">Andere sehen deine Notiz ohne deinen Namen</span></span>
+<span style="flex-shrink: 0; width: 46px; height: 28px; box-sizing: border-box; border-radius: 999px; padding: 3px; background: {{pubTrack}}; display: flex; justify-content: {{pubAlign}}"><span style="width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF"></span></span>
+</button>
+<button onClick="{{saveEntry}}" style="min-height: 48px; border-radius: 14px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 15px; font-weight: 800">Eintrag speichern</button>
+<sc-if value="{{trError}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; font-weight: 700; color: {{t.badText}}">Wähl zuerst aus, wie es dir schmeckt.</p></sc-if>
+<sc-if value="{{hasTrMsg}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; font-weight: 700; color: {{t.primaryText}}">{{trMsg}}</p></sc-if>
+</div>
+
+<sc-if value="{{hasMyEntries}}" hint-placeholder-val="{{ false }}">
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 6px 16px">
+<p style="margin: 10px 0 4px; font-size: 13px; font-weight: 800; color: {{t.muted}}">NUR FÜR DICH</p>
+<sc-for list="{{myPrivate}}" as="e" hint-placeholder-count="1">
+<div style="padding: 10px 0; border-top: 1px solid {{t.border}}">
+<span style="font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: {{e.bg}}; color: {{e.fg}}">{{e.rating}}</span>
+<span style="font-size: 12px; color: {{t.muted}}"> · {{e.week}}</span>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.45">{{e.text}}</p>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 6px 16px">
+<p style="margin: 10px 0 4px; font-size: 13px; font-weight: 800; color: {{t.muted}}">SO GING'S ANDEREN MIT {{trNameUpper}}</p>
+<sc-for list="{{trFeed}}" as="e" hint-placeholder-count="3">
+<div style="padding: 10px 0; border-top: 1px solid {{t.border}}">
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: {{e.bg}}; color: {{e.fg}}">{{e.rating}}</span>
+<span style="font-size: 12px; color: {{t.muted}}">{{e.who}} · {{e.week}}</span>
+</div>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.45">{{e.text}}</p>
+<sc-if value="{{e.notMine}}" hint-placeholder-val="{{ true }}"><button style="margin-top: 4px; min-height: 32px; padding: 0; border: none; background: transparent; color: {{t.muted}}; font-size: 12px; font-weight: 700; text-decoration: underline">Melden</button></sc-if>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">Öffentliche Einträge werden gefiltert und können gemeldet werden. Unter 18 wird nur ohne Namen und nach Prüfung geteilt.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isWeg}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">Mein Weg</h1>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<p style="margin: 0; font-size: 16px; font-weight: 800">Gemeinsam auf dem Weg</p>
+<span style="font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: {{t.chipBg}}; color: {{t.chipText}}">Beispielzahlen</span>
+</div>
+<p style="margin: 6px 0 0; font-size: 28px; font-weight: 800; color: {{t.primaryText}}">12.480</p>
+<p style="margin: 0 0 12px; font-size: 14px; color: {{t.muted}}">Leute gehen mit Saku Schritt für Schritt. Du bist eine:r davon.</p>
+<div style="display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 2px">
+<sc-for list="{{community}}" as="c" hint-placeholder-count="4">
+<div style="height: 14px; width: {{c.width}}; background: {{c.color}}"></div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin-top: 10px">
+<sc-for list="{{community}}" as="c" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 6px; font-size: 13px">
+<span style="width: 10px; height: 10px; flex-shrink: 0; border-radius: 3px; background: {{c.color}}"></span>
+<span><b>{{c.count}}</b> {{c.label}}</span>
+</div>
+</sc-for>
+</div>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: 700; color: {{t.primaryText}}">Diese Woche haben 214 Leute den Schritt zu komplett vegan geschafft.</p>
+</div>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<p style="margin: 0; font-size: 16px; font-weight: 800">Das hast du schon bewirkt</p>
+<span style="font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: {{t.chipBg}}; color: {{t.chipText}}">Vorschau</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-top: 10px; border-radius: 12px; background: {{t.chipBg}}">
+<sc-for list="{{impactTabs}}" as="it" hint-placeholder-count="4">
+<button onClick="{{it.pick}}" style="min-height: 36px; padding: 0 2px; border-radius: 9px; border: 1px solid {{it.border}}; background: {{it.bg}}; color: {{it.fg}}; font-size: 12px; font-weight: 800">{{it.label}}</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px">
+<div style="border-radius: 14px; padding: 10px 12px; background: {{t.bg}}"><p style="margin: 0; font-size: 12px; color: {{t.muted}}">CO₂ gespart</p><p style="margin: 2px 0 0; font-size: 20px; font-weight: 800">{{imp.co2}}</p><p style="margin: 1px 0 0; font-size: 12px; color: {{t.muted}}">{{imp.co2Hint}}</p></div>
+<div style="border-radius: 14px; padding: 10px 12px; background: {{t.bg}}"><p style="margin: 0; font-size: 12px; color: {{t.muted}}">Wasser gespart</p><p style="margin: 2px 0 0; font-size: 20px; font-weight: 800">{{imp.water}}</p><p style="margin: 1px 0 0; font-size: 12px; color: {{t.muted}}">{{imp.waterHint}}</p></div>
+</div>
+<div style="margin-top: 12px; border-radius: 16px; padding: 14px; background: {{t.sunBg}}; color: {{t.sunText}}">
+<div style="display: flex; gap: 14px; align-items: center">
+<div style="width: 64px; height: 64px; flex-shrink: 0; border-radius: 999px; background: {{t.card}}; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{imp.isEgg}}" hint-placeholder-val="{{ true }}"><svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Ei"><ellipse cx="20" cy="22" rx="11" ry="14" fill="#FFF6E5" stroke="#D98E2B" stroke-width="2"></ellipse><path d="M14 18c1-3 3-5 5-6" stroke="#F2C77A" stroke-width="2" stroke-linecap="round" fill="none"></path></svg></sc-if>
+<sc-if value="{{imp.isChick}}" hint-placeholder-val="{{ false }}"><svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Küken"><ellipse cx="22" cy="29" rx="12" ry="10" fill="#FFD84D"></ellipse><circle cx="22" cy="16" r="8" fill="#FFD84D"></circle><circle cx="25" cy="15" r="1.4" fill="#3A2606"></circle><path d="M29 17l4 1.5-4 1.5z" fill="#F2A541"></path><path d="M12 30c-3-1-4-4-3-6 2 1 4 3 4 5z" fill="#F7C93A"></path><path d="M18 39v3M26 39v3" stroke="#F2A541" stroke-width="2" stroke-linecap="round"></path></svg></sc-if>
+<sc-if value="{{imp.isHen}}" hint-placeholder-val="{{ false }}"><svg width="46" height="46" viewBox="0 0 46 46" role="img" aria-label="Huhn"><ellipse cx="22" cy="28" rx="14" ry="11" fill="#FFFFFF" stroke="#D98E2B" stroke-width="1.5"></ellipse><circle cx="30" cy="15" r="7" fill="#FFFFFF" stroke="#D98E2B" stroke-width="1.5"></circle><path d="M27 8c1-3 3-3 4-1 1-2 3-2 3 1-1 1-2 2-3 2" fill="#E2554A"></path><circle cx="32" cy="14" r="1.3" fill="#3A2606"></circle><path d="M37 15l4 1.5-4 1.5z" fill="#F2A541"></path><path d="M31 20c1 2 0 4-1 4-1-1-1-3 1-4z" fill="#E2554A"></path><path d="M8 24c-3-2-3-6-1-8 2 2 4 5 4 8z" fill="#F4E3C3"></path><path d="M18 39v4M26 39v4" stroke="#F2A541" stroke-width="2" stroke-linecap="round"></path></svg></sc-if>
+</div>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 15px; font-weight: 800">{{imp.stageTitle}}</p>
+<p style="margin: 2px 0 8px; font-size: 13px; line-height: 1.4">{{imp.stageText}}</p>
+<div style="height: 8px; border-radius: 999px; background: {{t.card}}"><div style="height: 8px; border-radius: 999px; width: {{imp.stageWidth}}; background: {{t.accentLine}}"></div></div>
+</div>
+</div>
+<sc-if value="{{imp.hasAny}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px">
+<sc-for list="{{imp.units}}" as="u" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 6px; border-radius: 12px; background: {{t.card}}; color: {{t.text}}">
+<sc-if value="{{u.isDorf}}" hint-placeholder-val="{{ false }}"><svg width="34" height="28" viewBox="0 0 50 40" aria-hidden="true"><path d="M2 22L12 14l10 8v14H2z" fill="#D98E2B"></path><rect x="9" y="27" width="6" height="9" fill="#FFF6E5"></rect><path d="M18 18L30 8l12 10v18H18z" fill="#C8553D"></path><rect x="26" y="25" width="8" height="11" fill="#FFF6E5"></rect><path d="M34 24l8-6 8 6v12H34z" fill="#557A2C"></path><rect x="39" y="29" width="5" height="7" fill="#FFF6E5"></rect></svg></sc-if>
+<sc-if value="{{u.isHof}}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 18L20 7l15 11v17H5z" fill="#C8553D"></path><path d="M3 19L20 6l17 13" stroke="#8E3A28" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path><rect x="15" y="22" width="10" height="13" fill="#FFF6E5"></rect><path d="M15 22l10 13M25 22L15 35" stroke="#C8553D" stroke-width="1.5"></path></svg></sc-if>
+<sc-if value="{{u.isHuhn}}" hint-placeholder-val="{{ true }}"><svg width="28" height="28" viewBox="0 0 46 46" aria-hidden="true"><ellipse cx="22" cy="28" rx="14" ry="11" fill="#FFFFFF" stroke="#D98E2B" stroke-width="2"></ellipse><circle cx="30" cy="15" r="7" fill="#FFFFFF" stroke="#D98E2B" stroke-width="2"></circle><path d="M27 8c1-3 3-3 4-1 1-2 3-2 3 1-1 1-2 2-3 2" fill="#E2554A"></path><path d="M37 15l4 1.5-4 1.5z" fill="#F2A541"></path></svg></sc-if>
+<span style="font-size: 15px; font-weight: 800">{{u.count}}</span>
+<span style="font-size: 13px; font-weight: 700">{{u.label}}</span>
+</div>
+</sc-for>
+</div>
+<p style="margin: 8px 0 0; font-size: 13px; font-weight: 800">{{imp.hensText}}</p>
+<p style="margin: 2px 0 0; font-size: 12px">{{imp.farmHint}}</p>
+</sc-if>
+</div>
+<p style="margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">Ca.-Werte nach Our World in Data und Universität Oxford. Tiere rechnerisch: weniger Nachfrage, kein bestimmtes Tier.</p>
+</div>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px">
+<p style="margin: 0; font-size: 16px; font-weight: 800">Eingewöhnungs-Tracker</p>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: {{t.muted}}">Schmeckt Neues noch komisch? Völlig normal, dein Geschmack gewöhnt sich in ein paar Wochen um. Halt fest, wie es sich verändert, und schau, wie es anderen ging.</p>
+<button onClick="{{openTracker}}" style="margin-top: 12px; min-height: 44px; width: 100%; border-radius: 12px; border: 1px solid {{t.border}}; background: transparent; font-size: 14px; font-weight: 700; color: {{t.text}}">Tracker öffnen</button>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px">
+<p style="margin: 0; font-size: 16px; font-weight: 800">Deine Abzeichen</p>
+<span style="font-size: 13px; font-weight: 700; color: {{t.muted}}">{{badgeCount}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{badges}}" as="b" hint-placeholder-count="8">
+<div style="background: {{t.card}}; border: 1px solid {{b.cardBorder}}; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px">
+<span style="width: 44px; height: 44px; border-radius: 999px; background: {{b.circleBg}}; color: {{b.circleFg}}; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{b.earned}}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"></circle><path d="M8.5 14L7 22l5-3 5 3-1.5-8"></path></svg></sc-if>
+<sc-if value="{{b.locked}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>
+</span>
+<p style="margin: 0; font-size: 14px; font-weight: 800; color: {{b.nameColor}}">{{b.name}}</p>
+<p style="margin: 0; font-size: 12px; line-height: 1.35; color: {{t.muted}}">{{b.how}}</p>
+</div>
+</sc-for>
+</div>
+<p style="margin: 8px 0 0; font-size: 16px; font-weight: 800">Deine Level</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: {{t.muted}}">Tipp ein Level an, um seine Aufgaben zu sehen. Du kannst jedes Level jederzeit öffnen und abhaken. Ein Level ist geschafft, wenn alle Aufgaben erledigt sind. Die Wochen sind nur ein Richtwert.</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: {{t.chipBg}}">
+<sc-for list="{{tempos}}" as="o" hint-placeholder-count="3">
+<button onClick="{{o.pick}}" style="min-height: 40px; border-radius: 10px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; font-size: 13px; font-weight: 800">{{o.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 0 0 4px; font-size: 13px; font-weight: 700; color: {{t.primaryText}}">{{tempoText}}</p>
+<sc-if value="{{celebrating}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 20px; padding: 18px; background: {{t.accent}}; color: {{t.onAccent}}; text-align: center">
+<svg width="44" height="44" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path><path d="M16 21c-4 0-7-2-8-6 4 0 7 2 8 6z" fill="currentColor"></path><path d="M16 17c-3-1.5-4.5-4.5-3.5-9 2 1 3.2 2.6 3.5 4.2.3-1.6 1.5-3.2 3.5-4.2 1 4.5-.5 7.5-3.5 9z" fill="currentColor"></path></svg>
+<h2 style="margin: 6px 0 4px; font-size: 24px; font-weight: 800">{{celTitle}}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600">{{celText}}</p>
+<sc-if value="{{hasCelNext}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{celGoNext}}" style="margin-top: 14px; width: 100%; min-height: 48px; border-radius: 14px; border: none; background: {{t.onAccent}}; color: {{t.accent}}; font-size: 15px; font-weight: 800">{{celNextLabel}}</button>
+</sc-if>
+<button onClick="{{celClose}}" style="margin-top: 8px; min-height: 40px; padding: 0 14px; border: none; background: transparent; color: {{t.onAccent}}; font-size: 14px; font-weight: 700; text-decoration: underline">Schließen</button>
+</div>
+</sc-if>
+<sc-for list="{{levels}}" as="l" hint-placeholder-count="10">
+<div style="border-radius: 16px; background: {{l.rowBg}}; border: 1px solid {{l.rowBorder}}">
+<button onClick="{{l.toggleOpen}}" style="width: 100%; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: none; background: transparent; text-align: left; color: {{t.text}}">
+<span style="width: 36px; height: 36px; flex-shrink: 0; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; background: {{l.dotBg}}; color: {{l.dotFg}}; border: 1.5px solid {{l.dotBorder}}">
+<sc-if value="{{l.done}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+<sc-if value="{{l.showNum}}" hint-placeholder-val="{{ true }}">{{l.num}}</sc-if>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 15px; font-weight: 700; color: {{l.titleColor}}">{{l.title}}</span>
+<span style="display: block; margin-top: 1px; font-size: 13px; color: {{t.muted}}">{{l.sub}}</span>
+</span>
+<sc-if value="{{l.current}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: {{t.accent}}; color: {{t.onAccent}}">Jetzt</span></sc-if>
+<span style="font-size: 12px; font-weight: 800; color: {{l.progColor}}">{{l.progress}}</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{l.chevron}}"></path></svg>
+</button>
+<sc-if value="{{l.expanded}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 14px 10px 62px">
+<sc-for list="{{l.tasks}}" as="k" hint-placeholder-count="3">
+<button onClick="{{k.toggle}}" style="width: 100%; min-height: 42px; display: flex; align-items: center; gap: 10px; padding: 0; border: none; background: transparent; text-align: left; color: {{k.color}}">
+<span style="width: 22px; height: 22px; flex-shrink: 0; box-sizing: border-box; border-radius: 6px; border: 2px solid {{k.boxBorder}}; background: {{k.boxBg}}; display: flex; align-items: center; justify-content: center; color: {{t.onPrimary}}"><sc-if value="{{k.done}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if></span>
+<span style="font-size: 14px; font-weight: 700; text-decoration: {{k.deco}}">{{k.label}}</span>
+</button>
+</sc-for>
+<sc-if value="{{l.isLast}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{openArzt}}" style="margin-top: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid {{t.border}}; background: transparent; color: {{t.primaryText}}; font-size: 13px; font-weight: 800">Checkliste für den Arztbesuch</button>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isRezeptListe}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">Rezepte</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: {{t.chipBg}}">
+<sc-for list="{{recSegs}}" as="g" hint-placeholder-count="2">
+<button onClick="{{g.go}}" style="min-height: 40px; border-radius: 10px; border: 1px solid {{g.border}}; background: {{g.bg}}; color: {{g.fg}}; font-size: 14px; font-weight: 800">{{g.label}}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; background: {{t.primary}}; color: {{t.onPrimary}}">Mein Markt</span>
+<span style="font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; background: {{t.chipBg}}; color: {{t.chipText}}">Unter 5 €</span>
+<span style="font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; background: {{t.chipBg}}; color: {{t.chipText}}">15 Minuten</span>
+<span style="font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; background: {{t.chipBg}}; color: {{t.chipText}}">Ohne Ersatzprodukte</span>
+</div>
+<button onClick="{{openSubmit}}" style="min-height: 48px; border-radius: 14px; border: 1.5px dashed {{t.accentLine}}; background: transparent; color: {{t.text}}; font-size: 15px; font-weight: 800">+ Eigenes Rezept einreichen</button>
+<sc-if value="{{hasMySubs}}" hint-placeholder-val="{{ false }}">
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 16px; padding: 4px 14px">
+<p style="margin: 10px 0 4px; font-size: 13px; font-weight: 800; color: {{t.muted}}">MEINE EINREICHUNGEN</p>
+<sc-for list="{{mySubs}}" as="m" hint-placeholder-count="1">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid {{t.border}}">
+<span style="font-size: 15px; font-weight: 700">{{m.name}}</span>
+<span style="font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: {{t.altBg}}; color: {{t.warnText}}">In Prüfung</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<p style="margin: 4px 0 0; font-size: 16px; font-weight: 800">Passt gerade zu dir</p>
+<p style="margin: -6px 0 0; font-size: 13px; color: {{t.muted}}">{{fitText}}</p>
+<sc-if value="{{ironLow}}" hint-placeholder-val="{{ false }}"><div style="border-radius: 14px; padding: 10px 12px; background: {{t.okBg}}; color: {{t.primaryText}}; font-size: 13px; font-weight: 700; line-height: 1.45">Weil du niedrige Eisenwerte eingetragen hast, stehen eisenreiche Rezepte oben.</div></sc-if>
+<sc-for list="{{recipesFit}}" as="r" hint-placeholder-count="3">
+<button onClick="{{r.open}}" style="text-align: left; width: 100%; background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 0; overflow: hidden; color: {{t.text}}">
+<div style="height: 96px; background: {{r.thumb}}; display: flex; align-items: flex-end; padding: 10px 14px; box-sizing: border-box">
+<span style="font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: {{t.card}}; color: {{r.statusColor}}">{{r.status}}</span>
+</div>
+<div style="padding: 12px 14px 14px">
+<p style="margin: 0; font-size: 17px; font-weight: 800">{{r.name}}</p>
+<p style="margin: 2px 0 0; font-size: 13px; color: {{t.muted}}">{{r.meta}}</p>
+<sc-if value="{{r.hasLevelHint}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 0; font-size: 13px; font-weight: 700; color: {{t.warnText}}">{{r.levelHint}}</p></sc-if>
+<sc-if value="{{r.ironBadge}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 0; font-size: 13px; font-weight: 800; color: {{t.primaryText}}">Gut für deine Eisenwerte</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px">
+<sc-for list="{{r.goodShort}}" as="g" hint-placeholder-count="2">
+<span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: {{t.okBg}}; color: {{t.primaryText}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.2 6.5A2 2 0 0 1 17.3 20H7"></path></svg>{{g.label}}</span>
+</sc-for>
+</div>
+<p style="margin: 6px 0 0; font-size: 13px; font-weight: 800; color: {{r.homeColor}}">{{r.homeText}}</p>
+</div>
+</button>
+</sc-for>
+<p style="margin: 8px 0 0; font-size: 16px; font-weight: 800">Alle Rezepte</p>
+<p style="margin: -6px 0 0; font-size: 13px; color: {{t.muted}}">Alles kochbar, auch wenn das Level höher ist.</p>
+<sc-for list="{{recipesMore}}" as="r" hint-placeholder-count="1">
+<button onClick="{{r.open}}" style="text-align: left; width: 100%; background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 0; overflow: hidden; color: {{t.text}}">
+<div style="height: 96px; background: {{r.thumb}}; display: flex; align-items: flex-end; padding: 10px 14px; box-sizing: border-box">
+<span style="font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: {{t.card}}; color: {{r.statusColor}}">{{r.status}}</span>
+</div>
+<div style="padding: 12px 14px 14px">
+<p style="margin: 0; font-size: 17px; font-weight: 800">{{r.name}}</p>
+<p style="margin: 2px 0 0; font-size: 13px; color: {{t.muted}}">{{r.meta}}</p>
+<sc-if value="{{r.hasLevelHint}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 0; font-size: 13px; font-weight: 700; color: {{t.warnText}}">{{r.levelHint}}</p></sc-if>
+<sc-if value="{{r.ironBadge}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 0; font-size: 13px; font-weight: 800; color: {{t.primaryText}}">Gut für deine Eisenwerte</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px">
+<sc-for list="{{r.goodShort}}" as="g" hint-placeholder-count="2">
+<span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: {{t.okBg}}; color: {{t.primaryText}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.2 6.5A2 2 0 0 1 17.3 20H7"></path></svg>{{g.label}}</span>
+</sc-for>
+</div>
+<p style="margin: 6px 0 0; font-size: 13px; font-weight: 800; color: {{r.homeColor}}">{{r.homeText}}</p>
+</div>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isWochenplan}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">Rezepte</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: {{t.chipBg}}">
+<sc-for list="{{recSegs}}" as="g" hint-placeholder-count="2">
+<button onClick="{{g.go}}" style="min-height: 40px; border-radius: 10px; border: 1px solid {{g.border}}; background: {{g.bg}}; color: {{g.fg}}; font-size: 14px; font-weight: 800">{{g.label}}</button>
+</sc-for>
+</div>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div>
+<p style="margin: 0; font-size: 17px; font-weight: 800">Dein Wochenplan</p>
+<p style="margin: 2px 0 0; font-size: 13px; color: {{t.muted}}">Drei Einstellungen, fertig. Saku nutzt zuerst, was du zuhause hast.</p>
+</div>
+<div>
+<p style="margin: 0 0 6px; font-size: 13px; font-weight: 700">Wie viele Abende?</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{planNights}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" style="min-height: 40px; border-radius: 10px; border: none; background: {{o.bg}}; color: {{o.fg}}; font-size: 14px; font-weight: 800">{{o.label}}</button></sc-for>
+</div>
+</div>
+<div>
+<p style="margin: 0 0 6px; font-size: 13px; font-weight: 700">Budget für den Einkauf</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{planBudgets}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" style="min-height: 40px; border-radius: 10px; border: none; background: {{o.bg}}; color: {{o.fg}}; font-size: 14px; font-weight: 800">{{o.label}}</button></sc-for>
+</div>
+</div>
+<button onClick="{{toggleLeft}}" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px; border: none; background: transparent; color: {{t.text}}; text-align: left">
+<span style="font-size: 14px; font-weight: 700">Reste einplanen<br><span style="font-size: 12px; font-weight: 600; color: {{t.muted}}">Einmal kochen, zweimal essen</span></span>
+<span style="flex-shrink: 0; width: 46px; height: 28px; box-sizing: border-box; border-radius: 999px; padding: 3px; background: {{leftTrack}}; display: flex; justify-content: {{leftAlign}}"><span style="width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF"></span></span>
+</button>
+<button onClick="{{makePlan}}" style="min-height: 48px; border-radius: 14px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 15px; font-weight: 800">{{makePlanLabel}}</button>
+</div>
+
+<sc-if value="{{hasPlan}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 18px; padding: 14px 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 14px; font-weight: 700">Einkauf ca.</span>
+<span style="font-size: 20px; font-weight: 800; color: {{planCostColor}}">{{planCostText}}</span>
+</div>
+<div style="height: 8px; border-radius: 999px; background: {{t.chipBg}}; margin-top: 8px"><div style="height: 8px; border-radius: 999px; width: {{planBar}}; background: {{planCostColor}}"></div></div>
+<p style="margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: {{t.muted}}">{{planHomeText}}</p>
+<p style="margin: 4px 0 0; font-size: 11px; color: {{t.muted}}">Beispielpreise</p>
+</div>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 18px; padding: 4px 14px">
+<sc-for list="{{planDays}}" as="d" hint-placeholder-count="5">
+<div style="display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid {{t.border}}">
+<span style="width: 34px; flex-shrink: 0; font-size: 13px; font-weight: 800; color: {{t.muted}}">{{d.day}}</span>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 15px; font-weight: 800; color: {{d.color}}">{{d.name}}</p>
+<p style="margin: 1px 0 0; font-size: 12px; line-height: 1.4; color: {{t.muted}}">{{d.meta}}</p>
+</div>
+<sc-if value="{{d.canSwap}}" hint-placeholder-val="{{ true }}"><button onClick="{{d.swap}}" aria-label="Anderes Rezept" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; border: 1px solid {{t.border}}; background: transparent; color: {{t.text}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"></path></svg></button></sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{planHasMissing}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{planToList}}" style="min-height: 50px; border-radius: 16px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 15px; font-weight: 800">{{planToListLabel}}</button>
+</sc-if>
+<sc-if value="{{planAllListed}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; font-weight: 700; color: {{t.primaryText}}">Alles Fehlende steht auf deiner Einkaufsliste, sortiert nach Gängen.</p></sc-if>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isSubmit}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<button onClick="{{closeSubmit}}" style="align-self: flex-start; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid {{t.border}}; background: {{t.card}}; color: {{t.text}}; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Rezepte
+</button>
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">Rezept einreichen</h1>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: {{t.muted}}">Teil dein Lieblingsrezept. Wir prüfen es kurz, dann sehen es alle.</p>
+</div>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="sub-name" style="font-size: 13px; font-weight: 700">Name des Rezepts</label>
+<input id="sub-name" type="text" placeholder="Kichererbsen-Curry" value="{{subName}}" onChange="{{onSubName}}" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1px solid {{subNameBorder}}; background: {{t.bg}}; color: {{t.text}}; font-family: inherit; font-size: 15px">
+<sc-if value="{{subNameError}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 700; color: {{t.badText}}">Gib deinem Rezept einen Namen.</span></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 700">Zutaten antippen</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{subChips}}" as="z" hint-placeholder-count="10">
+<button onClick="{{z.toggle}}" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: none; font-size: 13px; font-weight: 700; background: {{z.bg}}; color: {{z.fg}}">{{z.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{subIngError}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 700; color: {{t.badText}}">Wähl mindestens eine Zutat.</span></sc-if>
+<sc-if value="{{hasExtraChips}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{extraChips}}" as="z" hint-placeholder-count="1">
+<button onClick="{{z.remove}}" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: none; font-size: 13px; font-weight: 700; background: {{z.bg}}; color: {{z.fg}}">{{z.label}} ✕</button>
+</sc-for>
+</div>
+</sc-if>
+<label for="sub-ing" style="margin-top: 4px; font-size: 13px; font-weight: 700">Andere Zutat eintippen</label>
+<input id="sub-ing" type="text" placeholder="z. B. Oatly oder Kochsahne" value="{{ingQuery}}" onChange="{{onIngQuery}}" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1px solid {{t.border}}; background: {{t.bg}}; color: {{t.text}}; font-family: inherit; font-size: 15px">
+<sc-if value="{{hasIngSugg}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; color: {{t.muted}}">Meinst du:</span>
+<sc-for list="{{ingSugg}}" as="g" hint-placeholder-count="1">
+<button onClick="{{g.add}}" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid {{t.primary}}; background: transparent; color: {{t.text}}; text-align: left; font-size: 14px; font-weight: 800">+ {{g.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{brandHit}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{t.warnText}}">Marken lassen wir im Rezept weg. So kann jeder die günstigste Sorte aus seinem Markt nehmen.</p></sc-if>
+<sc-if value="{{ingUnknown}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{addUnknown}}" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px dashed {{t.border}}; background: transparent; color: {{t.text}}; text-align: left; font-size: 14px; font-weight: 700">„{{ingQueryTrim}}“ als neue Zutat vorschlagen</button>
+<span style="font-size: 12px; color: {{t.muted}}">Kennen wir noch nicht. Wir prüfen die Zutat und ordnen sie zu.</span>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="sub-steps" style="font-size: 13px; font-weight: 700">So geht's (ein Schritt pro Zeile)</label>
+<textarea id="sub-steps" rows="4" placeholder="Zwiebeln anbraten, dann Kichererbsen und Kokosmilch dazu." value="{{subSteps}}" onChange="{{onSubSteps}}" style="box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid {{t.border}}; background: {{t.bg}}; color: {{t.text}}; font-family: inherit; font-size: 15px; line-height: 1.45; resize: vertical"></textarea>
+<sc-if value="{{stepBrand}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{t.warnText}}">{{stepBrandText}}</p></sc-if>
+</div>
+<button style="min-height: 48px; border-radius: 12px; border: 1px dashed {{t.border}}; background: transparent; color: {{t.muted}}; font-size: 14px; font-weight: 700">Foto hinzufügen (optional)</button>
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: {{t.muted}}">{{subPreview}}</p>
+</div>
+<button onClick="{{submitRecipe}}" style="min-height: 52px; border-radius: 16px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 16px; font-weight: 800">Einreichen</button>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">Wir schauen kurz drüber, ob alles vegan ist und die Allergene stimmen. Danach erscheint dein Rezept mit deinem Spitznamen.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isRezeptDetail}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<button onClick="{{closeRecipe}}" style="align-self: flex-start; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid {{t.border}}; background: {{t.card}}; color: {{t.text}}; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Rezepte
+</button>
+<div style="height: 120px; border-radius: 20px; background: {{sel.thumb}}"></div>
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">{{sel.name}}</h1>
+<p style="margin: 2px 0 0; font-size: 14px; color: {{t.muted}}">{{sel.meta}}</p>
+</div>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 16px; padding: 12px 14px">
+<p style="margin: 0 0 4px; font-size: 13px; font-weight: 800; color: {{t.muted}}">DAS IST GUT FÜR DICH</p>
+<sc-for list="{{sel.good}}" as="g" hint-placeholder-count="3">
+<div style="display: flex; gap: 10px; align-items: center; padding: 6px 0">
+<span style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 999px; background: {{t.okBg}}; color: {{t.primaryText}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.2 6.5A2 2 0 0 1 17.3 20H7"></path></svg></span>
+<div>
+<p style="margin: 0; font-size: 15px; font-weight: 800">{{g.label}}</p>
+<p style="margin: 0; font-size: 13px; color: {{t.muted}}">{{g.why}}</p>
+</div>
+</div>
+</sc-for>
+<p style="margin: 6px 0 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">Kein Muss, nur ein Plus für deinen Körper.</p>
+</div>
+<sc-if value="{{sel.hasAllergyHit}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 16px; padding: 12px 14px; background: {{t.badBg}}; color: {{t.badText}}; font-size: 14px; font-weight: 700">{{sel.allergyNote}}</div>
+</sc-if>
+<sc-if value="{{sel.allHome}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 16px; padding: 12px 14px; background: {{t.okBg}}; color: {{t.primaryText}}; font-size: 15px; font-weight: 800">Du hast alles zuhause. Los geht's!</div>
+</sc-if>
+<sc-if value="{{sel.someMissing}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 16px; padding: 12px 14px; background: {{t.altBg}}; color: {{t.warnText}}">
+<p style="margin: 0; font-size: 14px; font-weight: 800; line-height: 1.45">{{sel.missingText}}</p>
+<sc-if value="{{sel.canAddMissing}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{sel.addMissing}}" style="margin-top: 10px; width: 100%; min-height: 44px; border-radius: 12px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 14px; font-weight: 800">Fehlendes auf die Einkaufsliste</button>
+</sc-if>
+<sc-if value="{{sel.allListed}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 6px 0 0; font-size: 13px; font-weight: 700">Steht alles schon auf deiner Einkaufsliste.</p>
+</sc-if>
+</div>
+</sc-if>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 6px 14px">
+<p style="margin: 10px 0 4px; font-size: 13px; font-weight: 800; color: {{t.muted}}">ZUTATEN FÜR 2 PORTIONEN · EDEKA [DEIN ORT]</p>
+<sc-for list="{{sel.items}}" as="i" hint-placeholder-count="5">
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid {{t.border}}">
+<div style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{i.iconBg}}; color: {{i.iconFg}}">
+<sc-if value="{{i.isOk}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="Gibt's in deinem Markt" role="img"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+<sc-if value="{{i.isAlt}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Alternative" role="img"><path d="M4 8h14l-3-3M20 16H6l3 3"></path></svg></sc-if>
+<sc-if value="{{i.isNone}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-label="Keine gute Alternative" role="img"><path d="M7 7l10 10M17 7L7 17"></path></svg></sc-if>
+</div>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 3px 0 0; font-size: 15px; font-weight: 700">{{i.n}}</p>
+<p style="margin: 1px 0 0; font-size: 13px; color: {{t.muted}}">{{i.amount}}</p>
+<sc-if value="{{i.hasNote}}" hint-placeholder-val="{{ false }}"><p style="margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: {{i.noteColor}}">{{i.note}}</p></sc-if>
+</div>
+<span style="flex-shrink: 0; margin-top: 3px; font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: {{i.homeBg}}; color: {{i.homeFg}}">{{i.homeLabel}}</span>
+</div>
+</sc-for>
+</div>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 14px">
+<p style="margin: 0 0 6px; font-size: 13px; font-weight: 800; color: {{t.muted}}">SO GEHT'S</p>
+<sc-for list="{{sel.steps}}" as="st" hint-placeholder-count="4">
+<div style="display: flex; gap: 12px; padding: 8px 0">
+<span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 14px; font-weight: 800">{{st.num}}</span>
+<p style="margin: 3px 0 0; font-size: 15px; line-height: 1.5">{{st.text}}</p>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; color: {{t.muted}}">Eigene Alternative ausprobiert? Teil sie mit der Community, die besten rutschen nach oben.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isMarkt}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">Einkauf</h1>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: {{t.chipBg}}">
+<sc-for list="{{segs}}" as="g" hint-placeholder-count="3">
+<button onClick="{{g.go}}" style="min-height: 40px; border-radius: 10px; border: 1px solid {{g.border}}; background: {{g.bg}}; color: {{g.fg}}; font-size: 13px; font-weight: 800; padding: 0 4px">{{g.label}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{isSegListe}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 4px 14px">
+<sc-if value="{{listEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0; font-size: 15px; color: {{t.muted}}">Deine Liste ist leer.</p></sc-if>
+<sc-for list="{{listGroups}}" as="g" hint-placeholder-count="2">
+<p style="margin: 12px 0 0; font-size: 12px; font-weight: 800; letter-spacing: 0.3px; color: {{t.muted}}">{{g.name}}</p>
+<sc-for list="{{g.items}}" as="li" hint-placeholder-count="2">
+<button onClick="{{li.toggle}}" style="width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 0; border: none; border-bottom: 1px solid {{t.border}}; background: transparent; text-align: left; color: {{li.color}}">
+<span style="width: 26px; height: 26px; flex-shrink: 0; box-sizing: border-box; border-radius: 8px; border: 2px solid {{li.boxBorder}}; background: {{li.boxBg}}; display: flex; align-items: center; justify-content: center; color: {{t.onPrimary}}">
+<sc-if value="{{li.checked}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+</span>
+<span style="font-size: 16px; font-weight: 700; text-decoration: {{li.deco}}">{{li.label}}</span>
+</button>
+</sc-for>
+</sc-for>
+</div>
+<sc-if value="{{hasChecked}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{moveChecked}}" style="min-height: 52px; border-radius: 16px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 15px; font-weight: 800">{{moveLabel}}</button>
+</sc-if>
+<sc-if value="{{hasListMsg}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; font-weight: 700; color: {{t.primaryText}}">{{listMsg}}</p></sc-if>
+<div>
+<label for="list-add" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px">Auf die Liste setzen</label>
+<div style="display: flex; gap: 8px">
+<input id="list-add" type="text" placeholder="Kichererbsen" value="{{listText}}" onChange="{{onListText}}" style="flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1px solid {{t.border}}; background: {{t.card}}; color: {{t.text}}; font-family: inherit; font-size: 15px">
+<button onClick="{{addToList}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 14px; font-weight: 800">Hinzufügen</button>
+</div>
+<sc-if value="{{listError}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 0; font-size: 13px; font-weight: 700; color: {{t.badText}}">Gib zuerst etwas ein.</p></sc-if>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: {{t.muted}}">Im Laden abhaken, dann mit einem Tipp ins Zuhause übernehmen. Die Rezepte wissen dann, was du da hast.</p>
+<div style="display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; color: {{t.primaryText}}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"></path><path d="M3 3l18 18"></path></svg>
+<span>Funktioniert auch ohne Empfang im Markt.</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSegSaison}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="border-radius: 18px; padding: 14px 16px; background: {{t.okBg}}; color: {{t.primaryText}}">
+<p style="margin: 0; font-size: 18px; font-weight: 800">{{seasonMonth}}</p>
+<p style="margin: 2px 0 0; font-size: 13px; line-height: 1.45">Was jetzt Saison hat, kommt aus der Region, schmeckt besser und ist meist günstiger.</p>
+</div>
+<sc-for list="{{seasonGroups}}" as="sg" hint-placeholder-count="2">
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 18px; padding: 14px">
+<p style="margin: 0 0 8px; font-size: 13px; font-weight: 800; color: {{t.muted}}">{{sg.title}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{sg.items}}" as="si" hint-placeholder-count="6">
+<button onClick="{{si.add}}" style="min-height: 38px; padding: 0 12px; border-radius: 999px; border: none; font-size: 14px; font-weight: 700; background: {{si.bg}}; color: {{si.fg}}">{{si.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">Tippen setzt es auf deine Einkaufsliste. Teilweise Lagerware aus der Region. Der Kalender wechselt jeden Monat.</p>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 18px; padding: 14px">
+<p style="margin: 0 0 4px; font-size: 14px; font-weight: 800">Idee für diesen Monat</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: {{t.muted}}">Kürbis-Würfel ins Kichererbsen-Curry oder Grünkohl in die Kartoffel-Gemüse-Pfanne.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSegHome}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div>
+<label for="home-add" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px">Selbst gekauft oder schon da</label>
+<div style="display: flex; gap: 8px">
+<input id="home-add" type="text" placeholder="Tofu" value="{{homeText}}" onChange="{{onHomeText}}" style="flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1px solid {{t.border}}; background: {{t.card}}; color: {{t.text}}; font-family: inherit; font-size: 15px">
+<button onClick="{{addToHome}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 14px; font-weight: 800">Hinzufügen</button>
+</div>
+<sc-if value="{{homeError}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 0; font-size: 13px; font-weight: 700; color: {{t.badText}}">Gib zuerst etwas ein.</p></sc-if>
+</div>
+<sc-if value="{{hasHomeMsg}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; font-weight: 700; color: {{t.primaryText}}">{{homeMsg}}</p></sc-if>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 4px 14px">
+<sc-if value="{{homeEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0; font-size: 15px; color: {{t.muted}}">Noch nichts eingetragen.</p></sc-if>
+<sc-for list="{{homeItems}}" as="h" hint-placeholder-count="5">
+<div style="min-height: 52px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid {{t.border}}">
+<span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 700">{{h.label}}</span>
+<button onClick="{{h.rebuy}}" style="min-height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid {{t.border}}; background: transparent; color: {{t.text}}; font-size: 12px; font-weight: 700">Nachkaufen</button>
+<button onClick="{{h.remove}}" style="min-height: 36px; padding: 0 10px; border-radius: 10px; border: none; background: {{t.chipBg}}; color: {{t.chipText}}; font-size: 12px; font-weight: 800">Aufgebraucht</button>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSegMarkt}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center">
+<div>
+<p style="margin: 0; font-size: 16px; font-weight: 800">Edeka [Dein Ort]</p>
+<p style="margin: 2px 0 0; font-size: 13px; color: {{t.muted}}">38 vegane Produkte gemeldet</p>
+</div>
+<button style="min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid {{t.border}}; background: transparent; font-size: 13px; font-weight: 700; color: {{t.text}}">Ändern</button>
+</div>
+<button onClick="{{startScan}}" style="min-height: 52px; border-radius: 16px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9v6M11 9v6M14 9v6M17 9v6"></path></svg>Produkt scannen
+</button>
+
+<sc-if value="{{scanOpen}}" hint-placeholder-val="{{ false }}">
+<div style="background: {{t.card}}; border: 2px solid {{t.accentLine}}; border-radius: 20px; padding: 16px">
+<p style="margin: 0; font-size: 12px; font-weight: 800; color: {{t.muted}}">GESCANNT · BEISPIEL</p>
+<p style="margin: 4px 0 0; font-size: 17px; font-weight: 800">Kartoffelchips Paprika</p>
+<p style="margin: 2px 0 10px; font-size: 13px; color: {{t.muted}}">[Marke] · Barcode erkannt</p>
+<div style="border-radius: 14px; padding: 10px 12px; background: {{t.sunBg}}; color: {{t.sunText}}">
+<p style="margin: 0; font-size: 15px; font-weight: 800">Überraschend vegan!</p>
+<p style="margin: 2px 0 0; font-size: 13px; line-height: 1.45">Laut Zutatenliste ohne tierische Zutaten, steht aber nicht „vegan“ drauf. Keine Garantie, bei Zweifel die Packung prüfen.</p>
+</div>
+<div style="display: flex; gap: 8px; margin-top: 12px">
+<button onClick="{{closeScan}}" style="flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid {{t.border}}; background: transparent; color: {{t.text}}; font-size: 14px; font-weight: 700">Schließen</button>
+<button onClick="{{reportScan}}" style="flex: 1.4; min-height: 44px; border-radius: 12px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 14px; font-weight: 800">In meinem Markt melden</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{hasScanMsg}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; font-weight: 700; color: {{t.primaryText}}">{{scanMsg}}</p></sc-if>
+
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 6px 14px">
+<p style="margin: 10px 0 4px; font-size: 13px; font-weight: 800; color: {{t.muted}}">NEU ENTDECKT IN DEINEM MARKT</p>
+<sc-for list="{{discoveries}}" as="d" hint-placeholder-count="3">
+<div style="padding: 10px 0; border-top: 1px solid {{t.border}}">
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: {{d.tagBg}}; color: {{d.tagFg}}">{{d.tag}}</span>
+<span style="font-size: 12px; color: {{t.muted}}">{{d.who}}</span>
+</div>
+<p style="margin: 6px 0 2px; font-size: 15px; font-weight: 800">{{d.name}}</p>
+<p style="margin: 0 0 8px; font-size: 13px; line-height: 1.45; color: {{t.muted}}">{{d.info}}</p>
+<button onClick="{{d.addList}}" style="min-height: 36px; padding: 0 12px; border-radius: 10px; border: none; background: {{d.btnBg}}; color: {{d.btnFg}}; font-size: 13px; font-weight: 800">{{d.btnLabel}}</button>
+</div>
+</sc-for>
+</div>
+<sc-for list="{{products}}" as="p" hint-placeholder-count="3">
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 18px; padding: 12px 14px">
+<p style="margin: 0; font-size: 15px; font-weight: 700">{{p.n}}</p>
+<p style="margin: 2px 0 10px; font-size: 13px; color: {{t.muted}}">{{p.info}}</p>
+<div style="display: flex; gap: 8px">
+<button onClick="{{p.confirm}}" style="flex: 1; min-height: 40px; border-radius: 12px; border: none; font-size: 13px; font-weight: 800; background: {{p.okBg}}; color: {{p.okFg}}">{{p.okLabel}}</button>
+<button style="flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid {{t.border}}; background: transparent; font-size: 13px; font-weight: 700; color: {{t.muted}}">Nicht mehr da</button>
+</div>
+</div>
+</sc-for>
+<div style="border-radius: 18px; padding: 14px 16px; background: {{t.sunBg}}; color: {{t.sunText}}; display: flex; gap: 12px; align-items: center">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"></circle><path d="M8.5 14L7 22l5-3 5 3-1.5-8"></path></svg>
+<div>
+<p style="margin: 0; font-size: 15px; font-weight: 800">Du bist Markt-Scout</p>
+<p style="margin: 2px 0 0; font-size: 13px">12 Meldungen · Platz 2 in deinem Ort</p>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isGesund}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<button onClick="{{closeGesund}}" style="align-self: flex-start; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid {{t.border}}; background: {{t.card}}; color: {{t.text}}; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Ich
+</button>
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">Gesundheit</h1>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px">
+<p style="margin: 0 0 10px; font-size: 17px; font-weight: 800">Nährstoffe im Blick</p>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 10px"><span style="flex-shrink: 0; width: 64px; font-size: 14px; font-weight: 800; color: {{t.primaryText}}">B12</span><span style="font-size: 14px; line-height: 1.45">Muss bei veganer Ernährung ergänzt werden.</span></div>
+<div style="display: flex; gap: 10px"><span style="flex-shrink: 0; width: 64px; font-size: 14px; font-weight: 800; color: {{t.primaryText}}">Vitamin D</span><span style="font-size: 14px; line-height: 1.45">Im Winter für fast alle ein Thema.</span></div>
+<div style="display: flex; gap: 10px"><span style="flex-shrink: 0; width: 64px; font-size: 14px; font-weight: 800; color: {{t.primaryText}}">Jod</span><span style="font-size: 14px; line-height: 1.45">Jodiertes Salz verwenden.</span></div>
+<div style="display: flex; gap: 10px"><span style="flex-shrink: 0; width: 64px; font-size: 14px; font-weight: 800; color: {{t.primaryText}}">Omega-3</span><span style="font-size: 14px; line-height: 1.45">Zum Beispiel aus Algenöl.</span></div>
+<div style="display: flex; gap: 10px"><span style="flex-shrink: 0; width: 64px; font-size: 14px; font-weight: 800; color: {{t.primaryText}}">Eiweiß</span><span style="font-size: 14px; line-height: 1.45">Aus Linsen, Bohnen, Tofu und Nüssen. Als Richtwert gelten rund 50 g am Tag. Kein Stress, wenn's mal weniger ist, es ist einfach gut für deinen Körper.</span></div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid {{t.border}}">
+<span style="font-size: 15px; font-weight: 700">B12-Erinnerung</span>
+<button onClick="{{toggleB12}}" aria-label="B12-Erinnerung umschalten" style="min-width: 64px; min-height: 40px; border-radius: 999px; border: none; background: {{b12Bg}}; color: {{b12Fg}}; font-size: 14px; font-weight: 800">{{b12Label}}</button>
+</div>
+<p style="margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: {{t.muted}}">Lass einmal im Jahr ein Blutbild beim Hausarzt machen. Unter 18? Sprich mit deinen Eltern und deinem Arzt.</p>
+<button onClick="{{openArzt}}" style="margin-top: 12px; width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid {{t.border}}; background: transparent; color: {{t.text}}; font-size: 14px; font-weight: 800">Checkliste für den Arztbesuch</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isArzt}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<button onClick="{{closeArzt}}" style="align-self: flex-start; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid {{t.border}}; background: {{t.card}}; color: {{t.text}}; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Gesundheit
+</button>
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">Checkliste für den Arztbesuch</h1>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: {{t.muted}}">So lernst du deinen Körper besser kennen. Kreuz an, was du ansprechen willst, und zeig die Liste in der Praxis.</p>
+</div>
+
+<sc-if value="{{arztEdit}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 4px 14px">
+<sc-for list="{{arztItems}}" as="a" hint-placeholder-count="10">
+<button onClick="{{a.toggle}}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 0; border: none; border-bottom: 1px solid {{t.border}}; background: transparent; text-align: left; color: {{a.color}}">
+<span style="width: 24px; height: 24px; flex-shrink: 0; box-sizing: border-box; border-radius: 7px; border: 2px solid {{a.boxBorder}}; background: {{a.boxBg}}; display: flex; align-items: center; justify-content: center; color: {{t.onPrimary}}"><sc-if value="{{a.on}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 800">{{a.name}}</span><span style="display: block; margin-top: 1px; font-size: 13px; line-height: 1.4; color: {{t.muted}}">{{a.why}}</span></span>
+</button>
+</sc-for>
+</div>
+<button onClick="{{showArzt}}" style="min-height: 52px; border-radius: 16px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 16px; font-weight: 800">Liste zum Vorzeigen · {{arztCount}}</button>
+<div style="border-radius: 16px; padding: 12px 14px; background: {{t.sunBg}}; color: {{t.sunText}}; font-size: 13px; line-height: 1.5">
+<b>Gut zu wissen:</b> Das „Blutbild“ zählt nur die Blutzellen. Vitamine und Mineralstoffe musst du extra ansprechen. Die Kasse zahlt bei einem medizinischen Grund, reine Vorsorgewerte wie Vitamin D oder Holo-TC zahlst du oft selbst. Frag vorher in der Praxis. Unter 18? Nimm am besten deine Eltern mit.
+</div>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 17px; font-weight: 800">Nach dem Termin: Ergebnisse eintragen</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: {{t.muted}}">Freiwillig. Dann passt Saku deine Rezeptvorschläge an, zum Beispiel mehr eisenreiche Gerichte bei niedrigem Eisen.</p>
+<sc-if value="{{noResConsent}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{toggleResAgree}}" style="width: 100%; min-height: 48px; display: flex; gap: 10px; align-items: center; padding: 0; border: none; background: transparent; text-align: left; color: {{t.text}}">
+<span style="width: 24px; height: 24px; flex-shrink: 0; box-sizing: border-box; border-radius: 7px; border: 2px solid {{resBoxBorder}}; background: {{resBoxBg}}; display: flex; align-items: center; justify-content: center; color: {{t.onPrimary}}"><sc-if value="{{resAgree}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if></span>
+<span style="font-size: 13px; line-height: 1.45">Ich bin einverstanden, dass Saku meine Werte speichert. Das sind Gesundheitsdaten, sie werden nur für meine Vorschläge genutzt und nie geteilt.</span>
+</button>
+<sc-if value="{{resAgreeError}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; font-weight: 700; color: {{t.badText}}">Setz zuerst das Häkchen.</p></sc-if>
+<button onClick="{{startResults}}" style="min-height: 46px; border-radius: 12px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 14px; font-weight: 800">Ergebnisse eintragen</button>
+</div>
+</sc-if>
+<sc-if value="{{resConsent}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{noResRows}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: {{t.muted}}">Kreuz oben zuerst an, welche Werte gemessen wurden.</p></sc-if>
+<sc-for list="{{resRows}}" as="r" hint-placeholder-count="3">
+<div>
+<p style="margin: 0 0 6px; font-size: 14px; font-weight: 800">{{r.name}}</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3">
+<button onClick="{{o.pick}}" style="min-height: 38px; border-radius: 10px; border: 1.5px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; font-size: 13px; font-weight: 800">{{o.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{hasEffects}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 14px; padding: 12px; background: {{t.okBg}}; color: {{t.primaryText}}">
+<p style="margin: 0 0 6px; font-size: 14px; font-weight: 800">Das macht Saku jetzt für dich</p>
+<sc-for list="{{effects}}" as="e" hint-placeholder-count="1"><p style="margin: 0 0 6px; font-size: 13px; line-height: 1.45">{{e.text}}</p></sc-for>
+</div>
+</sc-if>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">Saku stellt keine Diagnose und gibt keine Dosierungen. Was deine Werte bedeuten, bespricht du mit deinem Arzt.</p>
+<button onClick="{{deleteResults}}" style="align-self: flex-start; min-height: 36px; padding: 0; border: none; background: transparent; color: {{t.muted}}; font-size: 13px; font-weight: 700; text-decoration: underline">Meine Werte löschen</button>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{arztShow}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: {{t.card}}; border: 2px solid {{t.primary}}; border-radius: 20px; padding: 18px">
+<p style="margin: 0 0 10px; font-size: 14px; font-weight: 800; color: {{t.muted}}">Bitte folgende Werte prüfen:</p>
+<sc-if value="{{noArztPicked}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 16px; color: {{t.muted}}">Noch nichts ausgewählt.</p></sc-if>
+<sc-for list="{{arztPicked}}" as="p" hint-placeholder-count="4">
+<p style="margin: 0; padding: 8px 0; font-size: 19px; font-weight: 800; border-top: 1px solid {{t.border}}">{{p.name}}</p>
+</sc-for>
+<p style="margin: 12px 0 0; font-size: 13px; color: {{t.muted}}">Ich ernähre mich überwiegend pflanzlich.</p>
+</div>
+<button onClick="{{editArzt}}" style="min-height: 48px; border-radius: 14px; border: 1px solid {{t.border}}; background: transparent; color: {{t.text}}; font-size: 15px; font-weight: 800">Auswahl ändern</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isIch}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">Ich</h1>
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px">
+<p style="margin: 0; font-size: 17px; font-weight: 800">Dein Alter</p>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px">
+<sc-for list="{{ages}}" as="g" hint-placeholder-count="3">
+<button onClick="{{g.pick}}" style="min-height: 44px; border-radius: 12px; border: none; font-size: 14px; font-weight: 800; background: {{g.bg}}; color: {{g.fg}}">{{g.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: {{t.muted}}">{{ageText}}</p>
+<sc-if value="{{young}}" hint-placeholder-val="{{ false }}">
+<a href="Eltern.dc.html" style="margin-top: 12px; min-height: 44px; border-radius: 12px; border: 1px solid {{t.border}}; color: {{t.text}}; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Eltern einladen und Ratgeber zeigen</a>
+</sc-if>
+</div>
+
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px">
+<p style="margin: 0; font-size: 17px; font-weight: 800">Allergien und Unverträglichkeiten</p>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: {{t.muted}}">{{allergySummary}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px">
+<sc-for list="{{allergyChips}}" as="a" hint-placeholder-count="8">
+<button onClick="{{a.toggle}}" style="min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid {{a.border}}; font-size: 14px; font-weight: 700; background: {{a.bg}}; color: {{a.fg}}">{{a.mark}}{{a.label}}</button>
+</sc-for>
+<sc-for list="{{customChips}}" as="c" hint-placeholder-count="0">
+<span style="min-height: 40px; box-sizing: border-box; padding: 9px 14px; border-radius: 999px; border: 1.5px solid {{t.badText}}; font-size: 14px; font-weight: 700; background: {{t.badBg}}; color: {{t.badText}}">✕ {{c.label}}</span>
+</sc-for>
+</div>
+<div style="margin-top: 12px; border-radius: 14px; padding: 10px 12px; background: {{t.bg}}">
+<p style="margin: 0; font-size: 13px; font-weight: 800">So wirkt sich das aus</p>
+<p style="margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: {{t.muted}}">{{allergyEffect}}</p>
+</div>
+<p style="margin: 12px 0 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">Keine Garantie: Prüf immer auch die Verpackung, auch auf „kann Spuren enthalten“. Deine Angaben bleiben auf deinem Gerät, bis du zustimmst.</p>
+</div>
+
+<div style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 20px; padding: 16px">
+<p style="margin: 0; font-size: 17px; font-weight: 800">Deine Allergie fehlt?</p>
+<p style="margin: 4px 0 10px; font-size: 14px; line-height: 1.45; color: {{t.muted}}">Trag die Zutat ein. Saku berücksichtigt sie sofort, und wir nehmen sie fest in die Liste auf.</p>
+<label for="custom-allergy" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px">Zutat, die du nicht verträgst</label>
+<div style="display: flex; gap: 8px">
+<input id="custom-allergy" type="text" placeholder="Kichererbsen" value="{{customText}}" onChange="{{onCustom}}" style="flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1px solid {{t.border}}; background: {{t.bg}}; color: {{t.text}}; font-family: inherit; font-size: 15px">
+<button onClick="{{addCustom}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: none; background: {{t.primary}}; color: {{t.onPrimary}}; font-size: 14px; font-weight: 800">Hinzufügen</button>
+</div>
+<sc-if value="{{customError}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 0; font-size: 13px; font-weight: 700; color: {{t.badText}}">Gib zuerst eine Zutat ein.</p></sc-if>
+<sc-if value="{{helpSent}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; font-size: 13px; font-weight: 700; color: {{t.primaryText}}">Danke! Ist ab sofort aktiv, und unser Team schaut es sich an.</p></sc-if>
+</div>
+
+<button onClick="{{openGesund}}" style="width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; border: 1px solid {{t.border}}; background: {{t.card}}; color: {{t.text}}; text-align: left">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: {{t.okBg}}; color: {{t.primaryText}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"></path></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 17px; font-weight: 800">Gesundheit</span><span style="display: block; margin-top: 2px; font-size: 13px; color: {{t.muted}}">Nährstoffe, Arzt-Checkliste und deine Werte</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</div>
+</sc-if>
+
+</div>
+
+<nav style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 8px 8px 22px; border-top: 1px solid {{t.border}}; background: {{t.card}}">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+<button onClick="{{n.go}}" aria-label="{{n.label}}" style="min-height: 52px; padding: 0 2px; border: none; border-radius: 14px; background: {{n.bg}}; color: {{n.color}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 800; white-space: nowrap">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+<span>{{n.label}}</span>
+</button>
+</sc-for>
+</nav>
+
+</div></template>
+<script type="text/plain" id="dc-logic">
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var s = this.state || {};
+    var dark = s.dark !== undefined ? s.dark : !!this.props.startDark;
+    var L = {
+      bg: '#F6F1E4', card: '#FFFFFF', text: '#2F3B1E', muted: '#5E6A4C', border: '#E6DFCB',
+      primary: '#557A2C', onPrimary: '#FFFFFF', primaryText: '#4A6B25', logo: '#3E5620',
+      accent: '#F2A541', onAccent: '#3A2606', accentLine: '#D98E2B', accentOnPrimary: '#F7C46C',
+      barTrack: 'rgba(255,255,255,0.28)', chipBg: '#E7EED9', chipText: '#3E5620',
+      sunBg: '#FCE7C4', sunText: '#6B3F08', warnText: '#8A5A0E', badText: '#9A3412', badBg: '#FBE3D6',
+      altBg: '#FCE7C4', okBg: '#E2EDD3'
+    };
+    var D = {
+      bg: '#121E17', card: '#1C2E23', text: '#EEF3E8', muted: '#A9B8A0', border: '#2B4235',
+      primary: '#B6E34A', onPrimary: '#16241C', primaryText: '#C6EC6E', logo: '#B6E34A',
+      accent: '#B6E34A', onAccent: '#16241C', accentLine: '#B6E34A', accentOnPrimary: '#16241C',
+      barTrack: 'rgba(22,36,28,0.25)', chipBg: '#2A4334', chipText: '#D6F09A',
+      sunBg: '#2E3B1C', sunText: '#E3F5B5', warnText: '#F2C76B', badText: '#F4A88A', badBg: '#3A2A22',
+      altBg: '#3A3420', okBg: '#26402E'
+    };
+    var t = dark ? D : L;
+    var tab = s.tab || 'home';
+    var picked = s.picked || null;
+    var confirmed = s.confirmed || {};
+
+    var icons = {
+      home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+      weg: 'M6 21V4h11l-2.5 4L17 12H6',
+      rezepte: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6',
+      markt: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',
+      ich: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'
+    };
+    var navDefs = [['home', 'Heute'], ['weg', 'Mein Weg'], ['rezepte', 'Rezepte'], ['markt', 'Einkauf'], ['ich', 'Ich']];
+    var nav = navDefs.map(function (n) {
+      var active = tab === n[0];
+      return {
+        label: n[1], d: icons[n[0]],
+        bg: active ? t.chipBg : 'transparent',
+        color: active ? t.primaryText : t.muted,
+        go: function () { self.setState({ tab: n[0], recipe: null, tracker: false, arzt: false, arztShow: false, submitOpen: false, gesund: false }); }
+      };
+    });
+
+    var chips = ['Haferdrink', 'Obst als Snack', 'Veganer Aufstrich', 'Haferflocken'].map(function (c) {
+      var sel = picked === c;
+      return {
+        label: c,
+        bg: sel ? t.primary : t.chipBg,
+        fg: sel ? t.onPrimary : t.chipText,
+        pick: function () { self.setState({ picked: c }); }
+      };
+    });
+
+    var age = s.age || '18';
+    var young = age !== '18';
+    var ages = [['u14', 'Unter 14'], ['14', '14–15'], ['16', '16–17'], ['18', '18+']].map(function (g) {
+      var on = age === g[0];
+      return { label: g[1], bg: on ? t.primary : t.chipBg, fg: on ? t.onPrimary : t.chipText, pick: function () { self.setState({ age: g[0] }); } };
+    });
+    var levelDefs = [
+      ['Pflanzenmilch probieren', young ? 'Kakao, Müsli, Pudding' : 'Kaffee, Müsli, Kakao', 1, ['Haferdrink probieren', young ? 'Pflanzenmilch im Kakao' : 'Pflanzenmilch im Kaffee', 'Zwei Sorten vergleichen']],
+      ['Aufstriche und Snacks', 'Kleine Tauschs im Alltag', 1, ['Veganen Aufstrich probieren', 'Snack-Alternative im Markt finden', young ? 'Eine Woche Haferdrink im Kakao oder Müsli' : 'Eine Woche Haferdrink im Kaffee oder Müsli', 'Eingewöhnungs-Eintrag schreiben']],
+      ['Veganes Frühstück', 'Ein guter Start in den Tag', 2, ['Veganes Müsli oder Porridge', 'Brot mit pflanzlichem Belag', 'Eine Woche veganes Frühstück']],
+      ['Ein veganer Tag', 'Einmal pro Woche', 2, ['Einen veganen Tag planen', 'Einen veganen Tag schaffen', 'Ein Rezept aus „Passt gerade zu dir“ kochen']],
+      ['Fleisch ersetzen', 'Eiweiß aus Linsen, Tofu und Co.', 3, ['Linsen-Bolognese kochen', 'Tofu ausprobieren', 'Drei Tage ohne Fleisch']],
+      ['Eier und Backen', 'Was Eier im Rezept machen', 2, ['Rührei-Ersatz probieren', 'Ohne Ei backen', 'Vegane Mayo testen']],
+      ['Käse – der Endgegner', 'Pizza, Brot, Überbacken', 4, ['Veganen Käse probieren', 'Pizza mit Käse-Ersatz', 'Käse in den Eingewöhnungs-Tracker']],
+      ['Unterwegs und mit anderen', 'Grillen, Familie, Restaurant', 3, ['Restaurant mit veganem Gericht finden', 'Mit Freunden vegan grillen', young ? 'Mit den Eltern übers Essen reden' : 'Zum Familienessen etwas Veganes mitbringen']],
+      ['Versteckte Zutaten', 'Etiketten lesen leicht gemacht', 2, ['Zehn Etiketten checken', 'Süßigkeiten ohne Gelatine finden', 'Den Barcode-Scanner nutzen']],
+      ['Saku – voll erblüht', 'Nährstoffe dauerhaft im Blick', 0, ['B12-Erinnerung einschalten', 'Blutbild beim Hausarzt machen', 'Eine Woche komplett vegan']]
+    ];
+    var tempo = s.tempo || 'normal';
+    var factor = tempo === 'gemuetlich' ? 2 : (tempo === 'zuegig' ? 0.5 : 1);
+    function dur(w) {
+      if (!w) return 'dauerhaft';
+      var x = w * factor;
+      if (x < 1) return 'ca. 3–4 Tage';
+      if (x === 1) return 'ca. 1 Woche';
+      return 'ca. ' + String(x).replace('.', ',') + ' Wochen';
+    }
+    var defaultDone = { '1-0': true, '1-1': true, '1-2': true, '2-0': true, '2-1': true };
+    var td = s.td || defaultDone;
+    function isDone(n, i) { return !!td[n + '-' + i]; }
+    var weeksLeft = 0;
+    var firstOpen = 0;
+    levelDefs.forEach(function (l, i) {
+      var n = i + 1;
+      var all = l[3].every(function (x, j) { return isDone(n, j); });
+      if (!all) { weeksLeft += l[2] * factor; if (!firstOpen) { firstOpen = n; } }
+    });
+    var openLevel = s.openLevel !== undefined ? s.openLevel : firstOpen;
+    var levels = levelDefs.map(function (l, i) {
+      var num = i + 1;
+      var count = l[3].filter(function (x, j) { return isDone(num, j); }).length;
+      var done = count === l[3].length;
+      var current = num === firstOpen;
+      var expanded = openLevel === num;
+      return {
+        num: num, title: l[0], sub: l[1] + ' · ' + dur(l[2]), done: done, current: current, showNum: !done, isLast: num === 10,
+        progress: count + '/' + l[3].length, expanded: expanded,
+        chevron: expanded ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6',
+        toggleOpen: function () { self.setState({ openLevel: expanded ? 0 : num }); },
+        tasks: l[3].map(function (label, j) {
+          var d = isDone(num, j);
+          return { label: label, done: d, color: d ? t.muted : t.text, deco: d ? 'line-through' : 'none',
+            boxBg: d ? t.primary : 'transparent', boxBorder: d ? t.primary : t.border,
+            toggle: function () {
+              var nt = {}; for (var k in td) { nt[k] = td[k]; }
+              nt[num + '-' + j] = !d;
+              var nowAll = l[3].every(function (x, jj) { return !!nt[num + '-' + jj]; });
+              self.setState({ td: nt, celebrate: (!d && nowAll) ? num : (s.celebrate === num ? 0 : s.celebrate) });
+            } };
+        }),
+        rowBg: (current || expanded) ? t.card : 'transparent',
+        rowBorder: current ? t.accentLine : t.border,
+        dotBg: done ? t.primary : (current ? t.accent : 'transparent'),
+        dotFg: done ? t.onPrimary : (current ? t.onAccent : t.muted),
+        dotBorder: done ? t.primary : (current ? t.accent : t.border),
+        titleColor: t.text,
+        progColor: done ? t.primaryText : t.muted
+      };
+    });
+    var months = Math.max(1, Math.round(weeksLeft / 4.3));
+    var tempos = [['gemuetlich', 'Gemütlich'], ['normal', 'Normal'], ['zuegig', 'Zügig']].map(function (o) {
+      var on = tempo === o[0];
+      return { label: o[1], bg: on ? t.card : 'transparent', fg: on ? t.text : t.muted, border: on ? t.border : 'transparent',
+        pick: function () { self.setState({ tempo: o[0] }); } };
+    });
+    var arztDefs = [
+      ['b12', 'Vitamin B12 (Holo-TC oder MMA)', 'Zeigt einen Mangel früher als der normale B12-Wert.', true],
+      ['ferritin', 'Ferritin', 'Deine Eisenspeicher.', true],
+      ['vitd', 'Vitamin D (25-OH-Vitamin-D)', 'Vor allem im Winter oft niedrig.', true],
+      ['blutbild', 'Kleines Blutbild', 'Zeigt zum Beispiel eine Blutarmut.', true],
+      ['folsaeure', 'Folsäure', 'Meist gut bei viel Gemüse.', false],
+      ['zink', 'Zink', 'Kann bei wenig Vollkorn und Nüssen knapp sein.', false],
+      ['tsh', 'Schilddrüse (TSH)', 'Hängt mit Jod zusammen.', false],
+      ['jod', 'Jod (im Urin)', 'Wird nicht im Blut gemessen.', false],
+      ['fette', 'Cholesterin und Blutfette', 'Verbessern sich oft bei pflanzlicher Ernährung.', false],
+      ['omega', 'Omega-3-Index', 'Spezialtest, meist selbst zu zahlen.', false]
+    ];
+    var arztSel = s.arztSel || {};
+    function arztOn(d) { return arztSel[d[0]] !== undefined ? arztSel[d[0]] : d[3]; }
+    var arztItems = arztDefs.map(function (d) {
+      var on = arztOn(d);
+      return { name: d[1], why: d[2], on: on, color: t.text,
+        boxBg: on ? t.primary : 'transparent', boxBorder: on ? t.primary : t.border,
+        toggle: function () { var c = {}; for (var k in arztSel) { c[k] = arztSel[k]; } c[d[0]] = !on; self.setState({ arztSel: c }); } };
+    });
+    var arztPicked = arztDefs.filter(arztOn).map(function (d) { return { name: d[1] }; });
+    var results = s.results || {};
+    var resConsent = !!s.resConsent;
+    var resKeys = ['b12', 'ferritin', 'vitd', 'folsaeure', 'zink', 'jod', 'fette'];
+    var resRows = arztDefs.filter(function (d) { return arztOn(d) && resKeys.indexOf(d[0]) >= 0; }).map(function (d) {
+      var opts = [['niedrig', 'Zu niedrig'], ['passt', 'Passt'], ['hoch', 'Zu hoch']].map(function (o) {
+        var on = results[d[0]] === o[0];
+        var col = o[0] === 'passt' ? [t.okBg, t.primaryText] : [t.altBg, t.warnText];
+        return { label: o[1], bg: on ? col[0] : 'transparent', fg: on ? col[1] : t.muted, border: on ? col[1] : t.border,
+          pick: function () { var r = {}; for (var k in results) { r[k] = results[k]; } r[d[0]] = on ? undefined : o[0]; self.setState({ results: r }); } };
+      });
+      return { name: d[1], opts: opts };
+    });
+    var effectDefs = {
+      ferritin: ['niedrig', 'Eisen niedrig: Eisenreiche Rezepte stehen jetzt oben, mit Vitamin-C-Tipp, damit dein Körper das Eisen besser aufnimmt.'],
+      b12: ['niedrig', 'B12 niedrig: Sprich mit deinem Arzt über die richtige B12-Ergänzung. Die B12-Erinnerung unter „Ich“ kann dir helfen.'],
+      vitd: ['niedrig', 'Vitamin D niedrig: Saku erinnert dich im Winter daran. Wie viel du ergänzen solltest, klärst du mit deinem Arzt.'],
+      folsaeure: ['niedrig', 'Folsäure niedrig: Mehr Rezepte mit grünem Gemüse in deinen Vorschlägen.'],
+      zink: ['niedrig', 'Zink niedrig: Mehr Rezepte mit Hülsenfrüchten, Nüssen und Vollkorn.'],
+      jod: ['niedrig', 'Jod niedrig: Saku erinnert dich an Jodsalz beim Kochen.'],
+      fette: ['hoch', 'Blutfette hoch: Mehr ballaststoffreiche Rezepte mit Hülsenfrüchten und Hafer.']
+    };
+    var effects = [];
+    Object.keys(effectDefs).forEach(function (k) { if (results[k] === effectDefs[k][0]) { effects.push({ text: effectDefs[k][1] }); } });
+    var anyHigh = ['b12', 'ferritin', 'vitd', 'folsaeure', 'zink', 'jod'].some(function (k) { return results[k] === 'hoch'; });
+    if (anyHigh) { effects.push({ text: 'Ein Wert ist zu hoch: Bitte sprich mit deinem Arzt, bevor du etwas an Ergänzungen änderst.' }); }
+    var ironLow = resConsent && results.ferritin === 'niedrig';
+    var arztCountText = arztPicked.length + (arztPicked.length === 1 ? ' Wert ausgewählt' : ' Werte ausgewählt');
+    var impDefs = [
+      ['30 T.', '14 kg', 'durch 6 L Haferdrink', '3.500 L', '≈ 23 Badewannen', 0],
+      ['3 Mon.', '70 kg', '≈ 400 km Autofahrt', '10.400 L', '≈ 70 Badewannen', 0.22],
+      ['6 Mon.', '0,4 t', '≈ 2.300 km Autofahrt', '21.000 L', '≈ 140 Badewannen', 2.3],
+      ['1 Jahr', '1,3 t', '≈ 7.000 km Autofahrt', '42.000 L', '≈ 280 Badewannen', 9],
+      ['2 Jahre', '3,1 t', '≈ 17.000 km Autofahrt', '84.000 L', '≈ 560 Badewannen', 22.7],
+      ['10 Jahre', '17 t', '≈ 95.000 km Autofahrt', '420.000 L', '≈ 2.800 Badewannen', 131.4]
+    ];
+    var impIdx = s.impIdx || 0;
+    var impTabs = impDefs.map(function (d, i) {
+      var on = impIdx === i;
+      return { label: d[0], bg: on ? t.card : 'transparent', fg: on ? t.text : t.muted, border: on ? t.border : 'transparent',
+        pick: function () { self.setState({ impIdx: i }); } };
+    });
+    var cur = impDefs[impIdx];
+    var animals = cur[5];
+    var full = Math.floor(animals + 1e-9);
+    var frac = animals - full;
+    var stage = frac < 0.2 ? 'egg' : (frac < 0.6 ? 'chick' : 'hen');
+    var stageTitle, stageText;
+    if (animals === 0) { stageTitle = 'Dein erstes Ei'; stageText = 'Ab Level 4, wenn weniger Fleisch auf dem Teller ist, schlüpft hier etwas.'; }
+    else if (stage === 'egg') { stageTitle = 'Ein Ei wächst'; stageText = 'Noch ' + Math.round((0.2 - frac) * 100) + ' % bis zum Küken.'; }
+    else if (stage === 'chick') { stageTitle = 'Ein Küken ist geschlüpft!'; stageText = 'Noch ' + Math.round((1 - frac) * 100) + ' % bis zum Huhn.'; }
+    else { stageTitle = 'Fast ein ganzes Huhn!'; stageText = 'Gleich ist es geschafft.'; }
+    var imp = {
+      co2: cur[1], co2Hint: cur[2], water: cur[3], waterHint: cur[4],
+      isEgg: stage === 'egg', isChick: stage === 'chick', isHen: stage === 'hen',
+      stageTitle: stageTitle, stageText: stageText, stageWidth: Math.round(frac * 100) + '%',
+      units: [['dorf', Math.floor(full / 100), 'Dorf', 'Dörfer'], ['hof', Math.floor(full / 10) % 10, 'Hof', 'Höfe'], ['huhn', full % 10, 'Huhn', 'Hühner']]
+        .filter(function (u) { return u[1] > 0; })
+        .map(function (u) { return { isDorf: u[0] === 'dorf', isHof: u[0] === 'hof', isHuhn: u[0] === 'huhn', count: '× ' + u[1], label: u[1] === 1 ? u[2] : u[3] }; }),
+      hasAny: full > 0,
+      hensText: 'Insgesamt rechnerisch ' + full + (full === 1 ? ' Tier' : ' Tiere') + ' weniger auf deinem Teller',
+      farmHint: full >= 100 ? '10 Hühner sind ein Hof, 10 Höfe ein Dorf.' : (full >= 10 ? '10 Hühner ziehen in einen Hof. Bei 10 Höfen entsteht ein Dorf.' : (full > 0 ? 'Noch ' + (10 - full) + ' bis zu deinem ersten Hühnerhof.' : ''))
+    };
+    var cel = s.celebrate || 0;
+    var celNext = cel && cel < 10 ? levelDefs[cel][0] : '';
+
+    var allergies = s.allergies || {};
+    var custom = s.custom || [];
+    var allergyDefs = ['Soja', 'Gluten', 'Nüsse', 'Erdnüsse', 'Sesam', 'Lupine', 'Sellerie', 'Senf'];
+    var allergyChips = allergyDefs.map(function (a) {
+      var on = !!allergies[a];
+      return {
+        label: a,
+        bg: on ? t.badBg : t.chipBg,
+        fg: on ? t.badText : t.chipText,
+        border: on ? t.badText : 'transparent',
+        mark: on ? '✕ ' : '',
+        toggle: function () {
+          var c = {};
+          for (var key in allergies) { c[key] = allergies[key]; }
+          c[a] = !c[a];
+          self.setState({ allergies: c });
+        }
+      };
+    });
+    var customChips = custom.map(function (c) { return { label: c }; });
+    var activeAllergies = allergyDefs.filter(function (a) { return allergies[a]; }).concat(custom);
+
+    var home = s.home || ['Spaghetti', 'Zwiebeln', 'Knoblauch', 'Reis', 'Mais', 'Haferflocken'];
+    var list = s.list || [{ n: 'Rote Linsen', c: false }, { n: 'Haferdrink', c: false }];
+    function inList(n) { return list.some(function (it) { return it.n.toLowerCase() === n.toLowerCase(); }); }
+    function atHome(n) { return home.some(function (h) { return h.toLowerCase() === n.toLowerCase(); }); }
+    var seg = s.seg || 'liste';
+
+    var recipeDefs = [
+      { id: 'bolo', iron: true, minLevel: 1, levelHint: '', min: 25, name: 'Linsen-Bolognese', meta: '25 Min · günstig · ab Level 1', allergens: ['Gluten'], protein: 27, share: 'etwa die Hälfte',
+        good: [['Viel Eiweiß', 'Linsen und Nudeln ergänzen sich'], ['Eisenquelle', 'dank der roten Linsen'], ['Viele Ballaststoffe', 'gut für die Verdauung']], thumb: dark ? '#3B2A1E' : '#E9C9A8',
+        items: [['Rote Linsen', 'ok', '120 g'], ['Spaghetti', 'ok', '200 g'], ['Passierte Tomaten', 'ok', '500 g'], ['Zwiebeln', 'ok', '1 Stück'], ['Knoblauch', 'ok', '2 Zehen'], ['Hafer-Cuisine', 'ok', '100 ml']],
+        steps: ['Zwiebel und Knoblauch fein würfeln und in etwas Öl 3 Minuten glasig anbraten.', 'Linsen und passierte Tomaten mit 200 ml Wasser dazugeben und 15 Minuten köcheln lassen. Ab und zu umrühren.', 'In der Zeit die Spaghetti nach Packungsangabe kochen.', 'Hafer-Cuisine unterrühren und mit Salz, Pfeffer und Oregano abschmecken.'] },
+      { id: 'chili', iron: true, minLevel: 1, levelHint: '', min: 30, name: 'Chili sin Carne', meta: '30 Min · ohne Ersatzprodukte · ab Level 1', allergens: [], protein: 18, share: 'gut ein Drittel',
+        good: [['Viele Ballaststoffe', 'Bohnen und Mais'], ['Vitamin-C-Kick', 'Paprika hilft, Eisen aufzunehmen'], ['Gutes Eiweiß', 'aus Kidneybohnen']], thumb: dark ? '#3A2422' : '#EDB9A2',
+        items: [['Kidneybohnen', 'ok', '1 Dose'], ['Mais', 'ok', '1 kleine Dose'], ['Paprika', 'ok', '1 Stück'], ['Gehackte Tomaten', 'ok', '1 Dose'], ['Zwiebeln', 'ok', '1 Stück'], ['Reis', 'ok', '150 g']],
+        steps: ['Reis nach Packungsangabe kochen.', 'Zwiebel und Paprika würfeln und in etwas Öl 5 Minuten anbraten.', 'Bohnen und Mais abspülen, mit den Tomaten dazugeben und 15 Minuten köcheln lassen.', 'Mit Salz, Pfeffer, Paprikapulver und Chili abschmecken und mit dem Reis servieren.'] },
+      { id: 'kartoffel', iron: true, minLevel: 1, levelHint: '', min: 25, name: 'Kartoffel-Gemüse-Pfanne', meta: '25 Min · sehr günstig · ab Level 1', allergens: [], protein: 8, share: 'ein kleiner Teil',
+        good: [['Vitamin-C-Kick', 'Paprika und Kartoffeln'], ['Grün dabei', 'Spinat bringt Eisen und Folsäure'], ['Super günstig', 'nur Grundzutaten']], thumb: dark ? '#3A3420' : '#F1D9A0',
+        items: [['Kartoffeln', 'ok', '600 g'], ['Paprika', 'ok', '1 Stück'], ['Zwiebeln', 'ok', '1 Stück'], ['Spinat', 'ok', '150 g'], ['Paprikapulver', 'ok', '1 TL']],
+        steps: ['Kartoffeln waschen, in kleine Würfel schneiden und in Öl etwa 15 Minuten goldbraun braten.', 'Zwiebel und Paprika würfeln, dazugeben und 5 Minuten mitbraten.', 'Spinat unterheben, bis er zusammenfällt.', 'Mit Salz, Pfeffer und Paprikapulver würzen.'] },
+      { id: 'curry', iron: true, minLevel: 2, levelHint: '', min: 25, name: 'Kichererbsen-Curry', meta: '25 Min · wärmt durch · ab Level 2', allergens: [], protein: 14, share: 'gut ein Viertel',
+        good: [['Eisenquelle', 'Kichererbsen und Spinat'], ['Viele Ballaststoffe', 'macht lange satt'], ['Wärmt durch', 'perfekt im Winter']], thumb: dark ? '#3A3018' : '#F3CF8E',
+        items: [['Kichererbsen', 'ok', '1 Dose'], ['Kokosmilch', 'ok', '1 Dose (400 ml)'], ['Zwiebeln', 'ok', '1 Stück'], ['Knoblauch', 'ok', '2 Zehen'], ['Currypulver', 'ok', '2 TL'], ['Spinat', 'ok', '150 g'], ['Reis', 'ok', '150 g']],
+        steps: ['Reis nach Packungsangabe kochen.', 'Zwiebel und Knoblauch würfeln und in etwas Öl 3 Minuten anbraten. Currypulver 1 Minute mitrösten.', 'Kichererbsen abspülen, mit der Kokosmilch dazugeben und 10 Minuten köcheln lassen.', 'Spinat unterrühren, mit Salz abschmecken und mit dem Reis servieren.'] },
+      { id: 'erdnuss', iron: false, minLevel: 2, levelHint: '', min: 15, name: 'Erdnuss-Nudeln', meta: '15 Min · super schnell · ab Level 2', allergens: ['Erdnüsse', 'Soja', 'Gluten'], protein: 19, share: 'gut ein Drittel',
+        good: [['Viel Eiweiß', 'Erdnussbutter und Nudeln'], ['Super schnell', 'in 15 Minuten fertig']], thumb: dark ? '#3B2A1E' : '#E6C29A',
+        items: [['Spaghetti', 'ok', '200 g'], ['Erdnussbutter', 'ok', '3 EL'], ['Sojasoße', 'ok', '2 EL'], ['Knoblauch', 'ok', '1 Zehe'], ['Paprika', 'ok', '1 Stück']],
+        steps: ['Spaghetti kochen und vor dem Abgießen eine Tasse Nudelwasser aufheben.', 'Erdnussbutter, Sojasoße, gepressten Knoblauch und 4 EL Nudelwasser glatt rühren.', 'Paprika in Streifen schneiden und 3 Minuten anbraten.', 'Nudeln, Soße und Paprika mischen. Ist es zu dick, noch etwas Nudelwasser dazu.'] },
+      { id: 'pilz', iron: false, minLevel: 4, levelHint: 'Ab Level 4: mit Räuchertofu. Trotzdem jederzeit kochbar.', min: 25, name: 'Cremige Pilz-Tofu-Pfanne', meta: '25 Min · cremig ohne Sahne · ab Level 4', allergens: ['Soja', 'Gluten'], protein: 20, share: 'gut ein Drittel',
+        good: [['Viel Eiweiß', 'dank Räuchertofu'], ['Cremig ohne Sahne', 'die Haferflocken machen die Soße sämig']], thumb: dark ? '#2E2A22' : '#D9C7AE',
+        items: [['Räuchertofu', 'ok', '200 g'], ['Pilze', 'ok', '250 g'], ['Haferdrink', 'ok', '250 ml, ungesüßt'], ['Haferflocken', 'ok', '2 EL'], ['Zwiebeln', 'ok', '1 Stück']],
+        steps: ['Räuchertofu würfeln und in etwas Öl 5 Minuten knusprig braten, dann herausnehmen.', 'Pilze in Scheiben und Zwiebel in Würfel schneiden und braten, bis die Pilze Farbe bekommen.', 'Haferflocken kurz mitrösten, Haferdrink angießen und 4 Minuten cremig köcheln lassen.', 'Tofu zurück in die Pfanne, mit Pfeffer und wenig Salz abschmecken. Dazu Brot, Nudeln oder Reis.'] },
+      { id: 'ramen', iron: false, minLevel: 4, levelHint: 'Ab Level 4: braucht Tofu und Miso. Trotzdem jederzeit kochbar.', min: 35, name: 'Scharfe Miso-Ramen', meta: '35 Min · ab Level 4', allergens: ['Soja', 'Gluten', 'Sesam'], protein: 25, share: 'etwa die Hälfte',
+        good: [['Viel Eiweiß', 'dank Tofu'], ['Grün dabei', 'Pak Choi bringt Vitamine']], thumb: dark ? '#3A3420' : '#F3D9A4',
+        items: [['Ramen-Nudeln', 'ok', '2 Portionen'], ['Miso-Paste', 'none', '2 EL', 'Leider keine gute Alternative. Gibt es bei [anderer Markt] in [X] km.'],
+          ['Räuchertofu', 'alt', '200 g', 'Naturtofu mit Paprikapulver und Sojasoße · fast gleich'],
+          ['Pak Choi', 'alt', '2 Stück', 'Chinakohl oder Spinat · schmeckt etwas anders'], ['Mais', 'ok', '1 kleine Dose'], ['Frühlingszwiebeln', 'ok', '2 Stangen']],
+        steps: ['Tofu in Würfel schneiden und in etwas Öl rundherum knusprig anbraten.', '800 ml Wasser mit Gemüsebrühe aufkochen, Hitze runter, Miso-Paste einrühren. Danach nicht mehr kochen lassen.', 'Mit Chili und Sojasoße abschmecken. Pak Choi halbieren und 2 Minuten in der Brühe garen.', 'Nudeln kochen, in Schalen verteilen, Brühe darüber, mit Tofu, Mais und Frühlingszwiebeln toppen.'] }
+    ];
+    function buildItems(items) {
+      return items.map(function (it) {
+        var st = it[1];
+        var have = atHome(it[0]);
+        return {
+          n: it[0], amount: it[2], note: it[3] || '', hasNote: !!it[3],
+          isOk: st === 'ok', isAlt: st === 'alt', isNone: st === 'none',
+          iconBg: st === 'ok' ? t.okBg : (st === 'alt' ? t.altBg : t.badBg),
+          iconFg: st === 'ok' ? t.primaryText : (st === 'alt' ? t.warnText : t.badText),
+          noteColor: st === 'none' ? t.badText : t.muted,
+          homeLabel: have ? 'Zuhause' : (inList(it[0]) ? 'Auf der Liste' : 'Kaufen'),
+          homeBg: have ? t.okBg : t.altBg,
+          homeFg: have ? t.primaryText : t.warnText
+        };
+      });
+    }
+    var recipes = recipeDefs.map(function (r) {
+      var alt = r.items.filter(function (i) { return i[1] === 'alt'; }).length;
+      var none = r.items.filter(function (i) { return i[1] === 'none'; }).length;
+      var status = 'Alles bei deinem Markt';
+      var statusColor = t.primaryText;
+      if (none > 0 || alt > 0) {
+        status = (none > 0 ? none + ' fehlt' : '') + (none > 0 && alt > 0 ? ' · ' : '') + (alt > 0 ? alt + ' Alternativen' : '');
+        statusColor = none > 0 ? t.badText : t.warnText;
+      }
+      var hits = r.allergens.filter(function (a) { return allergies[a]; });
+      if (hits.length > 0) {
+        status = 'Enthält ' + hits.join(', ');
+        statusColor = t.badText;
+      }
+      var missing = r.items.filter(function (i) { return !atHome(i[0]); }).map(function (i) { return i[0]; });
+      var missingNotListed = missing.filter(function (n) { return !inList(n); });
+      var allHome = missing.length === 0;
+      return {
+        id: r.id, name: r.name, meta: r.meta, thumb: r.thumb, status: status, statusColor: statusColor,
+        minLevel: r.minLevel, levelHint: r.levelHint, hasLevelHint: !!r.levelHint,
+        iron: !!r.iron,
+        hasAllergyHit: hits.length > 0,
+        allergyNote: 'Achtung: enthält ' + hits.join(', ') + '. Prüf immer auch die Verpackung.',
+        items: buildItems(r.items),
+        steps: r.steps.map(function (st, i) { return { num: i + 1, text: st }; }),
+        good: r.good.map(function (g) { return { label: g[0], why: g[1] }; }),
+        goodShort: r.good.slice(0, 2).map(function (g) { return { label: g[0] }; }),
+        proteinText: 'ca. ' + r.protein + ' g Eiweiß pro Portion',
+        proteinShare: 'Das ist ' + r.share + ' eines typischen Tagesbedarfs.',
+        homeText: allHome ? 'Du hast alles zuhause' : 'Zuhause fehlen dir ' + missing.length + ' von ' + r.items.length,
+        homeColor: allHome ? t.primaryText : t.warnText,
+        allHome: allHome, someMissing: !allHome,
+        missingText: 'Dir fehlen noch: ' + missing.join(', '),
+        canAddMissing: missingNotListed.length > 0,
+        allListed: !allHome && missingNotListed.length === 0,
+        addMissing: function () {
+          var l = list.slice();
+          missingNotListed.forEach(function (n) { l.push({ n: n, c: false }); });
+          self.setState({ list: l });
+        },
+        open: function () { self.setState({ recipe: r.id }); }
+      };
+    });
+
+    var listItems = list.map(function (it, idx) {
+      return {
+        label: it.n, checked: it.c, notChecked: !it.c,
+        deco: it.c ? 'line-through' : 'none',
+        color: it.c ? t.muted : t.text,
+        boxBg: it.c ? t.primary : 'transparent',
+        boxBorder: it.c ? t.primary : t.border,
+        toggle: function () {
+          var l = list.map(function (x, j) { return j === idx ? { n: x.n, c: !x.c } : x; });
+          self.setState({ list: l });
+        }
+      };
+    });
+    var gangOf = function (n) {
+      var m = { 'Obst und Gemüse': ['Paprika', 'Pilze', 'Zwiebeln', 'Knoblauch', 'Kartoffeln', 'Pak Choi', 'Frühlingszwiebeln', 'Spinat', 'Chinakohl', 'Grünkohl', 'Rosenkohl', 'Rotkohl', 'Wirsing', 'Kürbis', 'Pastinaken', 'Rote Bete', 'Möhren', 'Lauch', 'Feldsalat', 'Steckrüben', 'Äpfel', 'Birnen', 'Quitten'],
+        'Nudeln, Reis und Getreide': ['Spaghetti', 'Reis', 'Rote Linsen', 'Haferflocken', 'Ramen-Nudeln'],
+        'Konserven': ['Kidneybohnen', 'Mais', 'Passierte Tomaten', 'Gehackte Tomaten', 'Kichererbsen', 'Kokosmilch'],
+        'Würzen und Aufstriche': ['Sojasoße', 'Currypulver', 'Paprikapulver', 'Miso-Paste', 'Erdnussbutter', 'Hefeflocken'],
+        'Pflanzendrinks': ['Haferdrink', 'Sojadrink'],
+        'Kühlregal': ['Räuchertofu', 'Naturtofu', 'Hafer-Cuisine', 'Veganer Reibekäse'] };
+      for (var k in m) { if (m[k].indexOf(n) >= 0) { return k; } }
+      return 'Sonstiges';
+    };
+    var gangOrder = ['Obst und Gemüse', 'Nudeln, Reis und Getreide', 'Konserven', 'Würzen und Aufstriche', 'Pflanzendrinks', 'Kühlregal', 'Sonstiges'];
+    var listGroups = gangOrder.map(function (g) {
+      return { name: g.toUpperCase(), items: listItems.filter(function (li) { return gangOf(li.label) === g; }) };
+    }).filter(function (g) { return g.items.length > 0; });
+    var checkedCount = list.filter(function (it) { return it.c; }).length;
+    var homeItems = home.map(function (n, idx) {
+      return {
+        label: n,
+        remove: function () {
+          var h = home.slice();
+          h.splice(idx, 1);
+          self.setState({ home: h, homeMsg: '„' + n + '“ ist aufgebraucht.' });
+        },
+        rebuy: function () {
+          var h = home.slice();
+          h.splice(idx, 1);
+          var l = list.slice();
+          if (!inList(n)) { l.push({ n: n, c: false }); }
+          self.setState({ home: h, list: l, homeMsg: '„' + n + '“ steht jetzt auf der Einkaufsliste.' });
+        }
+      };
+    });
+    var ironLowR = !!s.resConsent && s.results && s.results.ferritin === 'niedrig';
+    recipes.forEach(function (r) { r.ironBadge = ironLowR && r.iron; });
+    var curLevel = firstOpen || 10;
+    var recipesFit = recipes.filter(function (r) { return r.minLevel <= Math.max(3, curLevel + 1); });
+    if (ironLowR) { recipesFit.sort(function (a, b) { return (b.iron ? 1 : 0) - (a.iron ? 1 : 0); }); }
+    var recipesMore = recipes.filter(function (r) { return r.minLevel > Math.max(3, curLevel + 1); });
+    var sharedPublic = (s.myEntries || []).some(function (e) { return e.pub; });
+    var badgeDefs = [
+      ['Erster Schritt', 'Saku gestartet', true],
+      ['5 Tage am Stück', 'Streak geschafft', true],
+      ['Haferdrink-Fan', 'Level 1 abgeschlossen', true],
+      ['Markt-Scout', 'Ein Produkt im Markt gemeldet', !!s.reported],
+      ['Erfahrung geteilt', 'Einen Tracker-Eintrag öffentlich geteilt', sharedPublic],
+      ['Erster veganer Tag', 'Ab Level 4', false],
+      ['Käse-Ersatz-Profi', 'Ab Level 7', false],
+      ['Saku erblüht', 'Level 10 erreicht', false]
+    ];
+    var badges = badgeDefs.map(function (b) {
+      return { name: b[0], how: b[1], earned: b[2], locked: !b[2],
+        circleBg: b[2] ? t.accent : t.chipBg, circleFg: b[2] ? t.onAccent : t.muted,
+        nameColor: b[2] ? t.text : t.muted, cardBorder: b[2] ? t.accentLine : t.border };
+    });
+    var earnedCount = badges.filter(function (b) { return b.earned; }).length;
+    var subPicked = s.subPicked || [];
+    var subIngDefs = [['Kichererbsen', ''], ['Rote Linsen', ''], ['Kidneybohnen', ''], ['Naturtofu', 'Soja'], ['Reis', ''], ['Spaghetti', 'Gluten'], ['Kartoffeln', ''], ['Paprika', ''], ['Spinat', ''], ['Gehackte Tomaten', ''], ['Zwiebeln', ''], ['Knoblauch', ''], ['Kokosmilch', ''], ['Erdnussbutter', 'Erdnüsse'], ['Sojasoße', 'Soja, Gluten']];
+    var subChips = subIngDefs.map(function (d) {
+      var on = subPicked.indexOf(d[0]) >= 0;
+      return { label: d[0], bg: on ? t.primary : t.chipBg, fg: on ? t.onPrimary : t.chipText,
+        toggle: function () { var p = subPicked.slice(); var i = p.indexOf(d[0]); if (i >= 0) { p.splice(i, 1); } else { p.push(d[0]); } self.setState({ subPicked: p, subIngError: false }); } };
+    });
+    var subAl = [];
+    subIngDefs.forEach(function (d) { if (subPicked.indexOf(d[0]) >= 0 && d[1]) { d[1].split(', ').forEach(function (a) { if (subAl.indexOf(a) < 0) { subAl.push(a); } }); } });
+    var subLevel = subPicked.some(function (n) { return n === 'Naturtofu' || n === 'Räuchertofu' || n === 'Sojasoße'; }) ? 4 : 1;
+    var subPreview = subPicked.length === 0 ? 'Saku erkennt Allergene und schlägt ein passendes Level vor.' : ('Erkannt: ' + (subAl.length ? 'enthält ' + subAl.join(', ') : 'keine Hauptallergene') + ' · passt ab Level ' + subLevel + '.');
+    var mySubs = (s.mySubs || []).map(function (n) { return { name: n }; });
+    var aliasMap = [
+      ['Haferdrink', ['hafermilch', 'haferdrink', 'oatly', 'alpro hafer', 'barista hafer']],
+      ['Sojadrink', ['sojamilch', 'sojadrink', 'alpro soja']],
+      ['Hafer-Cuisine', ['hafersahne', 'kochsahne', 'hafer cuisine', 'hafer-cuisine', 'alpro koch', 'oatly cuisine', 'sahne']],
+      ['Räuchertofu', ['räuchertofu', 'taifun', 'smoked tofu']],
+      ['Veganer Reibekäse', ['reibekäse', 'violife', 'simply v', 'veganer käse', 'käse']],
+      ['Vegane Margarine', ['margarine', 'alsan', 'butter']],
+      ['Veganes Hack', ['veganes hack', 'hackersatz', 'beyond', 'like meat', 'rügenwalder']],
+      ['Sojasoße', ['sojasoße', 'sojasauce', 'kikkoman', 'shoyu']],
+      ['Kokosmilch', ['kokosmilch']],
+      ['Kichererbsen', ['kichererbse']]
+    ];
+    var brands = ['oatly', 'alpro', 'taifun', 'violife', 'simply v', 'alsan', 'kikkoman', 'beyond', 'like meat', 'rügenwalder'];
+    var q = (s.ingQuery || '').trim().toLowerCase();
+    var ingSuggNames = [];
+    if (q.length >= 3) {
+      aliasMap.forEach(function (m) {
+        if (m[0].toLowerCase().indexOf(q) >= 0 || m[1].some(function (a) { return a.indexOf(q) >= 0 || q.indexOf(a) >= 0; })) {
+          if (ingSuggNames.indexOf(m[0]) < 0) { ingSuggNames.push(m[0]); }
+        }
+      });
+      subIngDefs.forEach(function (d) { if (d[0].toLowerCase().indexOf(q) >= 0 && ingSuggNames.indexOf(d[0]) < 0) { ingSuggNames.push(d[0]); } });
+    }
+    var ingSugg = ingSuggNames.slice(0, 3).map(function (n) {
+      return { label: n, add: function () { var p = subPicked.slice(); if (p.indexOf(n) < 0) { p.push(n); } self.setState({ subPicked: p, ingQuery: '', subIngError: false }); } };
+    });
+    var brandHit = q.length >= 3 && brands.some(function (b) { return q.indexOf(b) >= 0; });
+    var knownNames = subIngDefs.map(function (d) { return d[0]; });
+    var extraChips = subPicked.filter(function (n) { return knownNames.indexOf(n) < 0; }).map(function (n) {
+      var isNew = n.indexOf(' (neu)') > 0;
+      return { label: n, bg: isNew ? t.altBg : t.primary, fg: isNew ? t.warnText : t.onPrimary,
+        remove: function () { var p = subPicked.filter(function (x) { return x !== n; }); self.setState({ subPicked: p }); } };
+    });
+    var stepsLow = (s.subSteps || '').toLowerCase();
+    var stepBrandName = brands.filter(function (b) { return stepsLow.indexOf(b) >= 0; })[0];
+    var stepBrandGeneric = '';
+    if (stepBrandName) { aliasMap.forEach(function (m) { if (!stepBrandGeneric && m[1].some(function (a) { return a.indexOf(stepBrandName) >= 0 && stepsLow.indexOf(a) >= 0; })) { stepBrandGeneric = m[0]; } }); }
+    var price = { 'Rote Linsen': 1.49, 'Spaghetti': 0.99, 'Passierte Tomaten': 0.89, 'Zwiebeln': 0.99, 'Knoblauch': 0.59, 'Hafer-Cuisine': 1.29,
+      'Kidneybohnen': 0.79, 'Mais': 0.89, 'Paprika': 1.49, 'Gehackte Tomaten': 0.69, 'Reis': 1.29, 'Pilze': 1.99, 'Räuchertofu': 2.29,
+      'Haferflocken': 0.79, 'Haferdrink': 1.19, 'Kichererbsen': 0.79, 'Kokosmilch': 1.29, 'Currypulver': 1.49, 'Erdnussbutter': 2.49,
+      'Sojasoße': 1.79, 'Kartoffeln': 1.99, 'Spinat': 1.29, 'Paprikapulver': 1.19, 'Ramen-Nudeln': 1.99, 'Miso-Paste': 3.49, 'Pak Choi': 1.99, 'Frühlingszwiebeln': 0.99 };
+    var pool = recipeDefs.map(function (r) { return [r.id, r.name, r.min, r.items.map(function (i) { return i[0]; }), r.minLevel]; });
+    var poolById = {}; pool.forEach(function (p) { poolById[p[0]] = p; });
+    var nights = s.planNights || 5;
+    var budget = s.planBudget || 25;
+    var leftovers = !!s.planLeft;
+    function missingOf(ids) {
+      var miss = [];
+      ids.forEach(function (id) { poolById[id][3].forEach(function (z) { if (!atHome(z) && miss.indexOf(z) < 0) { miss.push(z); } }); });
+      return miss;
+    }
+    function costOf(ids) { return missingOf(ids).reduce(function (a, z) { return a + (price[z] || 1.5); }, 0); }
+    function buildPlan() {
+      var need = leftovers ? Math.ceil(nights / 2) : nights;
+      var cand = pool.slice().sort(function (a, b) {
+        var ma = a[3].filter(function (z) { return !atHome(z); }).length, mb = b[3].filter(function (z) { return !atHome(z); }).length;
+        return (a[4] > 3 ? 1 : 0) - (b[4] > 3 ? 1 : 0) || ma - mb;
+      }).map(function (p) { return p[0]; });
+      var chosen = [];
+      cand.forEach(function (id) { if (chosen.length < need && costOf(chosen.concat([id])) <= budget) { chosen.push(id); } });
+      cand.forEach(function (id) { if (chosen.length < need && chosen.indexOf(id) < 0) { chosen.push(id); } });
+      return chosen;
+    }
+    var plan = s.plan || null;
+    var dayNames = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    var planDays = [];
+    if (plan) {
+      var di = 0;
+      plan.forEach(function (id, pi) {
+        var p = poolById[id];
+        var miss = p[3].filter(function (z) { return !atHome(z); });
+        planDays.push({ day: dayNames[di], name: p[1], color: t.text, canSwap: true,
+          meta: p[2] + ' Min · ' + (miss.length ? 'fehlt: ' + miss.join(', ') : 'alles zuhause'),
+          swap: function () {
+            var next = pool.map(function (q) { return q[0]; }).filter(function (q) { return plan.indexOf(q) < 0; });
+            if (!next.length) { return; }
+            var np = plan.slice(); np[pi] = next[(pi + (s.swapN || 0)) % next.length];
+            self.setState({ plan: np, swapN: (s.swapN || 0) + 1 });
+          } });
+        di++;
+        if (leftovers && di < nights) { planDays.push({ day: dayNames[di], name: 'Reste: ' + p[1], color: t.muted, canSwap: false, meta: 'Nur aufwärmen, 5 Min', swap: null }); di++; }
+      });
+      planDays = planDays.slice(0, nights);
+    }
+    var planMissing = plan ? missingOf(plan) : [];
+    var planCost = plan ? costOf(plan) : 0;
+    var planUsed = [];
+    if (plan) { plan.forEach(function (id) { poolById[id][3].forEach(function (z) { if (atHome(z) && planUsed.indexOf(z) < 0) { planUsed.push(z); } }); }); }
+    var planNotListed = planMissing.filter(function (z) { return !inList(z); });
+    var fmtEuro = function (x) { return x.toFixed(2).replace('.', ',') + ' €'; };
+    var seasonDefs = [
+      ['GEMÜSE', ['Grünkohl', 'Rosenkohl', 'Rotkohl', 'Wirsing', 'Kürbis', 'Pastinaken', 'Rote Bete', 'Möhren', 'Lauch', 'Feldsalat', 'Steckrüben', 'Chinakohl']],
+      ['OBST', ['Äpfel', 'Birnen', 'Quitten']]
+    ];
+    var seasonGroups = seasonDefs.map(function (g) {
+      return { title: g[0], items: g[1].map(function (n) {
+        var on = inList(n);
+        return { label: (on ? '✓ ' : '+ ') + n, bg: on ? t.okBg : t.chipBg, fg: on ? t.primaryText : t.chipText,
+          add: function () { if (!inList(n)) { self.setState({ list: list.concat([{ n: n, c: false }]) }); } } };
+      }) };
+    });
+    var cookRank = recipes.filter(function (r) { return !r.hasAllergyHit; }).map(function (r) {
+      var def = recipeDefs.filter(function (d) { return d.id === r.id; })[0];
+      var miss = def.items.filter(function (i) { return !atHome(i[0]); }).map(function (i) { return i[0]; });
+      return { r: r, def: def, miss: miss };
+    }).sort(function (a, b) { return a.miss.length - b.miss.length || a.def.minLevel - b.def.minLevel; });
+    var cookIdx = s.cookIdx;
+    var cookPick = (cookIdx !== undefined && cookRank.length) ? cookRank[cookIdx % cookRank.length] : null;
+    var cook = cookPick ? {
+      name: cookPick.def.name, meta: cookPick.def.meta,
+      homeText: cookPick.miss.length === 0 ? 'Du hast alles zuhause!' : 'Du hast ' + (cookPick.def.items.length - cookPick.miss.length) + ' von ' + cookPick.def.items.length + ' Zutaten zuhause · fehlt: ' + cookPick.miss.join(', '),
+      color: cookPick.miss.length === 0 ? t.primaryText : t.warnText,
+      open: function () { self.setState({ tab: 'rezepte', recipe: cookPick.def.id, recSeg: 'rezepte', submitOpen: false }); }
+    } : { name: '', meta: '', homeText: '', color: t.text, open: null };
+    var sel = null;
+    for (var k = 0; k < recipes.length; k++) { if (recipes[k].id === s.recipe) { sel = recipes[k]; } }
+
+    var community = [
+      ['Level 1–3', '6.920', '55%', t.chipBg],
+      ['Level 4–6', '3.110', '25%', t.accentLine],
+      ['Level 7–9', '1.240', '10%', t.primaryText],
+      ['komplett vegan', '1.210', '10%', t.primary]
+    ].map(function (c) { return { label: c[0], count: c[1], width: c[2], color: c[3] }; });
+
+    function ratingColors(r) {
+      if (r === 'Mag ich') return [t.okBg, t.primaryText];
+      if (r === 'Geht so') return [t.chipBg, t.chipText];
+      return [t.altBg, t.warnText];
+    }
+    var trDefs = {
+      hafer: { name: 'Haferdrink', week: 'Woche 2', summary: '7 von 10 mögen Haferdrink nach 4 Wochen.',
+        feed: [['Mag ich', 'Woche 5', 'Inzwischen finde ich Kuhmilch komisch.'], ['Geht so', 'Woche 3', 'Die Barista-Version schmeckt mir viel besser als die normale.'], ['Noch komisch', 'Woche 1', 'Im Kaffee noch zu süßlich, im Müsli okay.']] },
+      kaese: { name: 'Veganer Reibekäse', week: 'Woche 1', summary: '5 von 10 mögen veganen Reibekäse nach 4 Wochen.',
+        feed: [['Mag ich', 'Woche 4', 'Auf Pizza mit Hefeflocken drüber richtig gut.'], ['Noch komisch', 'Woche 1', 'Pur geht gar nicht, überbacken schon eher.']] }
+    };
+    var trKey = s.trProduct || 'hafer';
+    var trCur = trDefs[trKey];
+    var myEntries = s.myEntries || [];
+    var trProducts = Object.keys(trDefs).map(function (k) {
+      var on = k === trKey;
+      return { label: trDefs[k].name, week: trDefs[k].week, bg: on ? t.primary : t.chipBg, fg: on ? t.onPrimary : t.chipText,
+        pick: function () { self.setState({ trProduct: k, trMsg: '' }); } };
+    });
+    var trRatings = ['Noch komisch', 'Geht so', 'Mag ich'].map(function (r) {
+      var on = s.trRating === r;
+      var c = ratingColors(r);
+      return { label: r, bg: on ? c[0] : 'transparent', fg: on ? c[1] : t.text, border: on ? c[1] : t.border,
+        pick: function () { self.setState({ trRating: r, trError: false }); } };
+    });
+    var mine = myEntries.filter(function (e) { return e.product === trKey; });
+    var trFeed = mine.filter(function (e) { return e.pub; }).reverse().map(function (e) {
+      var c = ratingColors(e.rating);
+      return { rating: e.rating, who: 'Du', week: trCur.week, text: e.text, bg: c[0], fg: c[1], notMine: false };
+    }).concat(trCur.feed.map(function (f) {
+      var c = ratingColors(f[0]);
+      return { rating: f[0], who: 'Anonym', week: f[1], text: f[2], bg: c[0], fg: c[1], notMine: true };
+    }));
+    var myPrivate = mine.filter(function (e) { return !e.pub; }).reverse().map(function (e) {
+      var c = ratingColors(e.rating);
+      return { rating: e.rating, week: trCur.week, text: e.text, bg: c[0], fg: c[1] };
+    });
+
+    var reported = !!s.reported;
+    var discDefs = [
+      ['Erbsenprotein-Hack', 'Neu im Regal', 'Gut für Bolognese und Chili. Gemeldet vor 2 Tagen.', 'Anonym'],
+      ['Dunkle Schokolade 70 %', 'Überraschend vegan', 'Diese Sorte ist ohne Milch. Nicht jede dunkle Schokolade ist das, Zutaten prüfen.', 'Anonym'],
+      ['Haferjoghurt Vanille', 'Neu im Regal', 'Im Kühlregal bei den Joghurts. Gemeldet vor 5 Tagen.', 'Anonym']
+    ];
+    if (reported) { discDefs = [['Kartoffelchips Paprika', 'Überraschend vegan', 'Laut Zutatenliste ohne tierische Zutaten. Gerade gemeldet.', 'Von dir gemeldet']].concat(discDefs); }
+    var discoveries = discDefs.map(function (d) {
+      var surprise = d[1] === 'Überraschend vegan';
+      var listed = inList(d[0]);
+      return {
+        name: d[0], tag: d[1], info: d[2], who: d[3],
+        tagBg: surprise ? t.sunBg : t.chipBg, tagFg: surprise ? t.sunText : t.chipText,
+        btnLabel: listed ? 'Auf der Einkaufsliste' : '+ Einkaufsliste',
+        btnBg: listed ? t.okBg : t.chipBg, btnFg: listed ? t.primaryText : t.chipText,
+        addList: function () {
+          if (inList(d[0])) { return; }
+          self.setState({ list: list.concat([{ n: d[0], c: false }]) });
+        }
+      };
+    });
+
+    var productDefs = [
+      ['p1', 'Haferdrink Barista', 'Zuletzt bestätigt vor 2 Tagen · von 4 Leuten'],
+      ['p2', 'Räuchertofu', 'Zuletzt bestätigt vor 3 Tagen · von 2 Leuten'],
+      ['p3', 'Veganer Reibekäse', 'Zuletzt bestätigt vor 9 Tagen · bitte prüfen']
+    ];
+    var products = productDefs.map(function (p) {
+      var ok = !!confirmed[p[0]];
+      return {
+        n: p[1], info: ok ? 'Gerade von dir bestätigt' : p[2],
+        okLabel: ok ? 'Bestätigt' : 'Noch da',
+        okBg: ok ? t.primary : t.chipBg,
+        okFg: ok ? t.onPrimary : t.chipText,
+        confirm: function () {
+          var c = {};
+          for (var key in confirmed) { c[key] = confirmed[key]; }
+          c[p[0]] = !c[p[0]];
+          self.setState({ confirmed: c });
+        }
+      };
+    });
+
+    return {
+      t: t, dark: dark, light: !dark,
+      themeLabel: dark ? 'Hellen Modus einschalten' : 'Dunklen Modus einschalten',
+      toggleDark: function () { self.setState({ dark: !dark }); },
+      isHome: tab === 'home', isTracker: tab === 'weg' && !!s.tracker,
+      isWeg: tab === 'weg' && !s.tracker, isMarkt: tab === 'markt', isIch: tab === 'ich' && !s.arzt && !s.gesund, isGesund: tab === 'ich' && !!s.gesund && !s.arzt, isArzt: tab === 'ich' && !!s.arzt,
+      openGesund: function () { self.setState({ gesund: true }); },
+      closeGesund: function () { self.setState({ gesund: false }); },
+      openArzt: function () { self.setState({ tab: 'ich', arzt: true, arztShow: false }); },
+      closeArzt: function () { self.setState({ arzt: false, arztShow: false, gesund: true }); },
+      arztItems: arztItems, arztCount: arztCountText, arztPicked: arztPicked, hasArztPicked: arztPicked.length > 0, noArztPicked: arztPicked.length === 0,
+      arztShow: !!s.arztShow, arztEdit: !s.arztShow,
+      resConsent: resConsent, noResConsent: !resConsent, resRows: resRows, hasResRows: resRows.length > 0, noResRows: resRows.length === 0,
+      resAgree: !!s.resAgree, resBoxBg: s.resAgree ? t.primary : 'transparent', resBoxBorder: s.resAgree ? t.primary : t.border,
+      toggleResAgree: function () { self.setState({ resAgree: !s.resAgree, resAgreeError: false }); },
+      resAgreeError: !!s.resAgreeError,
+      startResults: function () { if (!s.resAgree) { self.setState({ resAgreeError: true }); return; } self.setState({ resConsent: true }); },
+      deleteResults: function () { self.setState({ results: {}, resConsent: false, resAgree: false }); },
+      effects: effects, hasEffects: effects.length > 0, ironLow: ironLow,
+      showArzt: function () { self.setState({ arztShow: true }); },
+      editArzt: function () { self.setState({ arztShow: false }); },
+      openTracker: function () { self.setState({ tab: 'weg', tracker: true }); },
+      scanOpen: !!s.scanOpen,
+      startScan: function () { self.setState({ scanOpen: true, scanMsg: '' }); },
+      closeScan: function () { self.setState({ scanOpen: false }); },
+      reportScan: function () { self.setState({ scanOpen: false, reported: true, scanMsg: 'Danke! Jetzt sehen alle in deinem Markt, dass es die Chips gibt und dass sie vegan sind.' }); },
+      scanMsg: s.scanMsg || '', hasScanMsg: !!s.scanMsg,
+      discoveries: discoveries,
+      closeTracker: function () { self.setState({ tracker: false }); },
+      community: community,
+      trProducts: trProducts, trName: trCur.name, trNameUpper: trCur.name.toUpperCase(),
+      trSummary: trCur.summary, trRatings: trRatings, trFeed: trFeed,
+      trText: s.trText || '',
+      onTrText: function (e) { self.setState({ trText: e.target.value }); },
+      togglePublic: function () { self.setState({ trPublic: !s.trPublic }); },
+      pubTrack: s.trPublic ? t.primary : t.border, pubAlign: s.trPublic ? 'flex-end' : 'flex-start',
+      saveEntry: function () {
+        if (!s.trRating) { self.setState({ trError: true }); return; }
+        var entry = { product: trKey, rating: s.trRating, text: (s.trText || '').trim() || '(ohne Notiz)', pub: !!s.trPublic };
+        self.setState({ myEntries: myEntries.concat([entry]), trText: '', trRating: null, trError: false,
+          trMsg: entry.pub ? 'Gespeichert und geteilt. Danke, das hilft anderen!' : 'Gespeichert. Nur du siehst diesen Eintrag.' });
+      },
+      trError: !!s.trError, trMsg: s.trMsg || '', hasTrMsg: !!s.trMsg,
+      myPrivate: myPrivate, hasMyEntries: myPrivate.length > 0,
+      segs: [['liste', 'Liste'], ['zuhause', 'Zuhause'], ['markt', 'Markt'], ['saison', 'Saison']].map(function (g) {
+        var on = seg === g[0];
+        return { label: g[1], bg: on ? t.card : 'transparent', fg: on ? t.text : t.muted, border: on ? t.border : 'transparent', go: function () { self.setState({ seg: g[0] }); } };
+      }),
+      isSegListe: seg === 'liste', isSegHome: seg === 'zuhause', isSegMarkt: seg === 'markt', isSegSaison: seg === 'saison',
+      listItems: listItems, listGroups: listGroups, listEmpty: list.length === 0, hasChecked: checkedCount > 0,
+      moveLabel: checkedCount + ' gekauft – ins Zuhause übernehmen',
+      moveChecked: function () {
+        var bought = list.filter(function (it) { return it.c; }).map(function (it) { return it.n; });
+        var h = home.slice();
+        bought.forEach(function (n) { if (!atHome(n)) { h.push(n); } });
+        self.setState({ home: h, list: list.filter(function (it) { return !it.c; }), listMsg: bought.length + ' Sachen sind jetzt im Zuhause.' });
+      },
+      listMsg: s.listMsg || '', hasListMsg: !!s.listMsg,
+      listText: s.listText || '',
+      onListText: function (e) { self.setState({ listText: e.target.value, listError: false }); },
+      addToList: function () {
+        var v = (s.listText || '').trim();
+        if (!v) { self.setState({ listError: true }); return; }
+        var l = list.slice();
+        if (!inList(v)) { l.push({ n: v, c: false }); }
+        self.setState({ list: l, listText: '', listError: false, listMsg: '' });
+      },
+      listError: !!s.listError,
+      homeItems: homeItems, homeEmpty: home.length === 0,
+      homeMsg: s.homeMsg || '', hasHomeMsg: !!s.homeMsg,
+      homeText: s.homeText || '',
+      onHomeText: function (e) { self.setState({ homeText: e.target.value, homeError: false }); },
+      addToHome: function () {
+        var v = (s.homeText || '').trim();
+        if (!v) { self.setState({ homeError: true }); return; }
+        var h = home.slice();
+        if (!atHome(v)) { h.push(v); }
+        self.setState({ home: h, homeText: '', homeError: false, homeMsg: '„' + v + '“ ist jetzt im Zuhause.' });
+      },
+      homeError: !!s.homeError,
+      allergyChips: allergyChips, customChips: customChips, hasCustom: custom.length > 0,
+      allergyEffect: (function () {
+        if (activeAllergies.length === 0) return 'Freiwillig. Wenn du etwas antippst, warnen Rezepte, Alternativen und der Scanner automatisch. Das ist keine Checkliste.';
+        var warned = recipes.filter(function (r) { return r.hasAllergyHit; }).map(function (r) { return r.name; });
+        return (warned.length ? 'Warnung bei ' + warned.length + (warned.length === 1 ? ' Rezept: ' : ' Rezepten: ') + warned.join(', ') + '. ' : 'Gerade ist kein Rezept betroffen. ') + 'Alternativen und Scanner achten ab jetzt darauf.';
+      })(),
+      allergySummary: activeAllergies.length > 0 ? 'Saku blendet aus oder warnt bei: ' + activeAllergies.join(', ') : 'Noch nichts ausgewählt. Rezepte und Alternativen passen sich automatisch an.',
+      customText: s.customText || '',
+      onCustom: function (e) { self.setState({ customText: e.target.value, customError: false }); },
+      addCustom: function () {
+        var v = (s.customText || '').trim();
+        if (!v) { self.setState({ customError: true }); return; }
+        self.setState({ custom: custom.concat([v]), customText: '', customError: false, helpSent: true });
+      },
+      customError: !!s.customError,
+      helpSent: !!s.helpSent,
+      b12: !!s.b12,
+      b12Label: s.b12 ? 'An' : 'Aus',
+      b12Bg: s.b12 ? t.primary : t.chipBg,
+      b12Fg: s.b12 ? t.onPrimary : t.chipText,
+      toggleB12: function () { self.setState({ b12: !s.b12 }); },
+      tempos: tempos, tempoText: 'In deinem Tempo bist du in ca. ' + months + (months === 1 ? ' Monat' : ' Monaten') + ' bei Level 10.',
+      impactTabs: impTabs, imp: imp,
+      celebrating: cel > 0, celTitle: 'Level ' + cel + ' geschafft!',
+      celText: cel === 10 ? 'Glückwunsch, Saku ist voll erblüht! Du hast den ganzen Weg geschafft.' : 'Glückwunsch, weiter so! Deine Knospe ist wieder ein Stück aufgeblüht.',
+      hasCelNext: cel > 0 && cel < 10, celNextLabel: 'Weiter zu Level ' + (cel + 1) + ': ' + celNext,
+      celGoNext: function () { self.setState({ celebrate: 0, openLevel: cel + 1 }); },
+      celClose: function () { self.setState({ celebrate: 0 }); },
+      ages: ages, young: young,
+      ageText: young ? 'Saku passt Aufgaben und Tipps an dein Alter an, zum Beispiel Kakao statt Kaffee. Partner-Angebote siehst du nicht.' : 'Aufgaben und Tipps sind für Erwachsene. Partner-Angebote kannst du in den Einstellungen ausschalten.',
+      recipesFit: recipesFit, recipesMore: recipesMore, badges: badges, badgeCount: earnedCount + ' von ' + badges.length + ' gesammelt',
+      isSubmit: tab === 'rezepte' && !!s.submitOpen,
+      openSubmit: function () { self.setState({ submitOpen: true }); },
+      closeSubmit: function () { self.setState({ submitOpen: false, subNameError: false, subIngError: false }); },
+      subName: s.subName || '', onSubName: function (e) { self.setState({ subName: e.target.value, subNameError: false }); },
+      subSteps: s.subSteps || '', onSubSteps: function (e) { self.setState({ subSteps: e.target.value }); },
+      subNameError: !!s.subNameError, subNameBorder: s.subNameError ? t.badText : t.border, subIngError: !!s.subIngError,
+      subChips: subChips, subPreview: subPreview,
+      ingQuery: s.ingQuery || '', ingQueryTrim: (s.ingQuery || '').trim(),
+      onIngQuery: function (e) { self.setState({ ingQuery: e.target.value }); },
+      ingSugg: ingSugg, hasIngSugg: ingSugg.length > 0, brandHit: brandHit,
+      ingUnknown: q.length >= 3 && ingSugg.length === 0,
+      addUnknown: function () { var n = (s.ingQuery || '').trim() + ' (neu)'; var p = subPicked.slice(); if (p.indexOf(n) < 0) { p.push(n); } self.setState({ subPicked: p, ingQuery: '', subIngError: false }); },
+      extraChips: extraChips, hasExtraChips: extraChips.length > 0,
+      stepBrand: !!stepBrandName,
+      stepBrandText: stepBrandName ? ('Marke erkannt: „' + stepBrandName.charAt(0).toUpperCase() + stepBrandName.slice(1) + '“. Schreib lieber ' + (stepBrandGeneric ? '„' + stepBrandGeneric + '“' : 'die allgemeine Zutat') + ', dann versteht es jeder und kann günstig einkaufen.') : '',
+      submitRecipe: function () {
+        var n = (s.subName || '').trim();
+        if (!n || subPicked.length === 0) { self.setState({ subNameError: !n, subIngError: subPicked.length === 0 }); return; }
+        self.setState({ mySubs: (s.mySubs || []).concat([n]), submitOpen: false, subName: '', subSteps: '', subPicked: [] });
+      },
+      mySubs: mySubs, hasMySubs: mySubs.length > 0,
+      isRezeptListe: tab === 'rezepte' && !sel && !s.submitOpen && s.recSeg !== 'plan',
+      isWochenplan: tab === 'rezepte' && !sel && !s.submitOpen && s.recSeg === 'plan',
+      recSegs: [['rezepte', 'Alle Rezepte'], ['plan', 'Wochenplan']].map(function (g) {
+        var on = (s.recSeg || 'rezepte') === g[0];
+        return { label: g[1], bg: on ? t.card : 'transparent', fg: on ? t.text : t.muted, border: on ? t.border : 'transparent', go: function () { self.setState({ recSeg: g[0] }); } };
+      }),
+      planNights: [3, 5, 7].map(function (n) { var on = nights === n; return { label: n + ' Abende', bg: on ? t.primary : t.chipBg, fg: on ? t.onPrimary : t.chipText, pick: function () { self.setState({ planNights: n, plan: null }); } }; }),
+      planBudgets: [15, 25, 35].map(function (b) { var on = budget === b; return { label: 'bis ' + b + ' €', bg: on ? t.primary : t.chipBg, fg: on ? t.onPrimary : t.chipText, pick: function () { self.setState({ planBudget: b, plan: null }); } }; }),
+      toggleLeft: function () { self.setState({ planLeft: !leftovers, plan: null }); },
+      leftTrack: leftovers ? t.primary : t.border, leftAlign: leftovers ? 'flex-end' : 'flex-start',
+      makePlan: function () { self.setState({ plan: buildPlan() }); },
+      makePlanLabel: plan ? 'Neu erstellen' : 'Plan erstellen',
+      hasPlan: !!plan, planDays: planDays,
+      planCostText: fmtEuro(planCost) + ' von ' + budget + ' €',
+      planCostColor: planCost <= budget ? t.primary : t.warnText,
+      planBar: Math.min(100, Math.round(planCost / budget * 100)) + '%',
+      planHomeText: (planUsed.length ? 'Aus deinem Zuhause genutzt: ' + planUsed.join(', ') + '. ' : '') + (planCost > budget ? 'Etwas über Budget. Tausch ein Rezept oder plane Reste ein.' : 'Passt ins Budget.'),
+      planHasMissing: planNotListed.length > 0, planAllListed: !!plan && planMissing.length > 0 && planNotListed.length === 0,
+      planToListLabel: planNotListed.length + ' fehlende Zutaten auf die Einkaufsliste',
+      planToList: function () { var l = list.slice(); planNotListed.forEach(function (z) { l.push({ n: z, c: false }); }); self.setState({ list: l }); }, isRezeptDetail: tab === 'rezepte' && !!sel && !s.submitOpen,
+      nav: nav, chips: chips, hasPicked: !!picked,
+      seasonMonth: 'Saison im November', seasonGroups: seasonGroups,
+      cook: cook, hasCook: !!cookPick, noCook: !cookPick,
+      suggestCook: function () { self.setState({ cookIdx: 0 }); },
+      nextCook: function () { self.setState({ cookIdx: (s.cookIdx || 0) + 1 }); },
+      levelBadge: firstOpen ? 'Level ' + firstOpen : 'Erblüht',
+      levelOfTen: firstOpen ? 'Level ' + firstOpen + ' von 10' : 'Saku erblüht',
+      fitText: 'Einfach und passend zu ' + (firstOpen ? 'Level ' + firstOpen : 'dir') + '.',
+      streakText: picked ? '6 Tage am Stück' : '5 Tage am Stück',
+      progress: picked ? '70%' : '60%',
+      levels: levels, recipes: recipes,
+      sel: sel || { name: '', meta: '', thumb: 'transparent', items: [] },
+      closeRecipe: function () { self.setState({ recipe: null }); },
+      products: products
+    };
+  }
+}
+</script>
+<script>window.SAKU_STORE_KEY = "saku-index.html"; window.SAKU_LINKS = {"Main.dc.html": "index.html", "Anmeldung.dc.html": "anmeldung.html", "Eltern.dc.html": "eltern.html"};</script>
+<script>(function () {
+  var STORE_KEY = window.SAKU_STORE_KEY || 'saku';
+  var tplEl = document.getElementById('dc-template');
+  var root = document.getElementById('app');
+  var params = new URLSearchParams(location.search);
+  if (params.get('reset') === '1') { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+
+  function DCLogic() { this.props = {}; this.state = {}; }
+  DCLogic.prototype.setState = function (o) {
+    var n = {}; var k;
+    for (k in this.state) { n[k] = this.state[k]; }
+    for (k in o) { n[k] = o[k]; }
+    this.state = n;
+    var navKeys = ['tab', 'recipe', 'tracker', 'arzt', 'gesund', 'submitOpen', 'step', 'seg', 'recSeg', 'arztShow'];
+    for (k in o) { if (navKeys.indexOf(k) >= 0) { resetScroll = true; } }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(this.state)); } catch (e) {}
+    scheduleRender();
+  };
+  DCLogic.prototype.forceUpdate = function () { scheduleRender(); };
+
+  var Component = new Function('DCLogic', document.getElementById('dc-logic').textContent + '\nreturn Component;')(DCLogic);
+  var comp = new Component();
+  comp.props = {};
+  try { var saved = localStorage.getItem(STORE_KEY); if (saved) { comp.state = JSON.parse(saved) || {}; } } catch (e) { comp.state = {}; }
+
+  function literal(p) {
+    if (p === 'true') return { v: true };
+    if (p === 'false') return { v: false };
+    if (p === 'null') return { v: null };
+    if (/^-?\d+(\.\d+)?$/.test(p)) return { v: parseFloat(p) };
+    if (/^'.*'$|^".*"$/.test(p)) return { v: p.slice(1, -1) };
+    return null;
+  }
+  function lookup(path, scopes) {
+    path = path.trim();
+    var lit = literal(path); if (lit) return lit.v;
+    var parts = path.split('.');
+    for (var i = scopes.length - 1; i >= 0; i--) {
+      var sc = scopes[i];
+      if (sc && Object.prototype.hasOwnProperty.call(sc, parts[0])) {
+        var v = sc[parts[0]];
+        for (var j = 1; j < parts.length; j++) { if (v == null) return undefined; v = v[parts[j]]; }
+        return v;
+      }
+    }
+    return undefined;
+  }
+  var whole = /^\s*\{\{([^}]+)\}\}\s*$/;
+  function interp(str, scopes) {
+    return str.replace(/\{\{([^}]+)\}\}/g, function (m, p) { var v = lookup(p, scopes); return v == null ? '' : String(v); });
+  }
+
+  function renderNodes(nodes, parent, scopes) {
+    for (var i = 0; i < nodes.length; i++) { renderNode(nodes[i], parent, scopes); }
+  }
+  function renderNode(node, parent, scopes) {
+    if (node.nodeType === 3) { parent.appendChild(document.createTextNode(interp(node.nodeValue, scopes))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-if') {
+      var m = (node.getAttribute('value') || '').match(whole);
+      if (m && lookup(m[1], scopes)) { renderNodes(node.childNodes, parent, scopes); }
+      return;
+    }
+    if (tag === 'sc-for') {
+      var lm = (node.getAttribute('list') || '').match(whole);
+      var list = lm ? lookup(lm[1], scopes) : null;
+      var as = node.getAttribute('as') || 'item';
+      if (list && list.length) {
+        for (var i = 0; i < list.length; i++) {
+          var sc = {}; sc[as] = list[i]; sc.$index = i;
+          renderNodes(node.childNodes, parent, scopes.concat([sc]));
+        }
+      }
+      return;
+    }
+    var el = node.namespaceURI && node.namespaceURI !== 'http://www.w3.org/1999/xhtml'
+      ? document.createElementNS(node.namespaceURI, node.localName)
+      : document.createElement(node.localName);
+    var valueToSet = null;
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a];
+      var name = at.name;
+      if (name.indexOf('hint-') === 0) continue;
+      if (name.indexOf('on') === 0 && name.length > 2) {
+        var em = at.value.match(whole);
+        var fn = em ? lookup(em[1], scopes) : null;
+        if (typeof fn === 'function') {
+          var evt = name.slice(2);
+          if (evt === 'change' && (tag === 'input' || tag === 'textarea')) evt = 'input';
+          el.addEventListener(evt, fn);
+          if (evt === 'click' && tag === 'a') { /* keep navigation */ }
+        }
+        continue;
+      }
+      var val = interp(at.value, scopes);
+      if (name === 'href' && /\.dc\.html/.test(val)) { val = (window.SAKU_LINKS || {})[val] || val; }
+      if (name === 'value' && (tag === 'input' || tag === 'textarea' || tag === 'select')) { valueToSet = val; continue; }
+      el.setAttribute(name, val);
+    }
+    if (tag === 'input' && el.getAttribute('type') !== 'checkbox' && valueToSet === null) { valueToSet = ''; }
+    renderNodes(node.childNodes, el, scopes);
+    if (valueToSet !== null) { el.value = valueToSet; }
+    if (tag === 'a' && el.getAttribute('href') === '#') { el.addEventListener('click', function (e) { e.preventDefault(); }); }
+    parent.appendChild(el);
+  }
+
+  var pending = false;
+  var resetScroll = false;
+  function scheduleRender() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; render(); }); }
+  function render() {
+    var active = document.activeElement;
+    var activeId = active && active.id ? active.id : null;
+    var selStart = null, selEnd = null;
+    try { if (activeId) { selStart = active.selectionStart; selEnd = active.selectionEnd; } } catch (e) {}
+    var scrollers = resetScroll ? [] : Array.prototype.map.call(root.querySelectorAll('*'), function (n) { return n.scrollTop; });
+    if (resetScroll) { try { window.scrollTo(0, 0); } catch (e) {} }
+    resetScroll = false;
+    var vals;
+    try { vals = comp.renderVals(); } catch (e) { root.textContent = 'Fehler: ' + e.message; throw e; }
+    var frag = document.createDocumentFragment();
+    renderNodes(tplEl.content.childNodes, frag, [vals]);
+    root.innerHTML = '';
+    root.appendChild(frag);
+    var all = root.querySelectorAll('*');
+    for (var i = 0; i < all.length && i < scrollers.length; i++) { if (scrollers[i]) { all[i].scrollTop = scrollers[i]; } }
+    if (activeId) {
+      var n = document.getElementById(activeId);
+      if (n) { n.focus(); try { if (selStart !== null) n.setSelectionRange(selStart, selEnd); } catch (e) {} }
+    }
+  }
+  window.SAKU_RENDER = render;
+  render();
+})();
+</script>
+</body>
+</html>

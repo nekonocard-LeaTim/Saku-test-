@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#557A2C">
+<title>Saku – Für Eltern</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-0.3px}
+a{color:#4A6B25}a:hover{color:#3E5620}
+button{font-family:inherit;cursor:pointer}
+</style>
+
+
+<style>
+html,body{margin:0;background:#E9E3D3}
+#app{display:flex;justify-content:center}
+@media (max-width: 500px){ #app > div{width:100% !important;height:100dvh !important} body{background:transparent} }
+@media (min-width: 501px){ #app{padding:24px 0} #app > div{border-radius:36px;box-shadow:0 10px 40px rgba(0,0,0,.18)} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="dc-template"><div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; font-family: DM Sans, system-ui, sans-serif; background: #F6F1E4; color: #2F3B1E; overflow: hidden">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px">
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V17" stroke="#557A2C" stroke-width="2.4" stroke-linecap="round"></path><path d="M16 21c-4 0-7-2-8-6 4 0 7 2 8 6z" fill="#557A2C"></path><path d="M16 17c-3-1.5-4.5-4.5-3.5-9 2 1 3.2 2.6 3.5 4.2.3-1.6 1.5-3.2 3.5-4.2 1 4.5-.5 7.5-3.5 9z" fill="#F2A541"></path></svg>
+<span style="font-size: 24px; font-weight: 800; font-family: Fraunces, Georgia, serif; color: #3E5620">saku</span>
+</div>
+<span style="font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: #FCE7C4; color: #6B3F08">Für Eltern</span>
+</div>
+
+<div style="flex: 1; overflow-y: auto; padding: 4px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<div>
+<h1 style="margin: 0; font-size: 26px; font-weight: 800; line-height: 1.2">Dein Kind will vegan essen. Und jetzt?</h1>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #5E6A4C">Kein Grund zur Sorge. Hier findest du alles, was du wissen musst, und ihr könnt den Weg gemeinsam gehen.</p>
+</div>
+
+<sc-if value="{{needsConsent}}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border: 2px solid #D98E2B; border-radius: 20px; padding: 16px">
+<p style="margin: 0; font-size: 16px; font-weight: 800">[Name] hat dich eingeladen</p>
+<p style="margin: 4px 0 12px; font-size: 14px; line-height: 1.5; color: #5E6A4C">Weil [Name] unter 16 ist, brauchen wir deine Zustimmung, damit Saku Angaben wie Alter und Allergien speichern darf.</p>
+<button onClick="{{toggleAgree}}" style="width: 100%; min-height: 48px; display: flex; gap: 10px; align-items: center; padding: 0; border: none; background: transparent; text-align: left; color: #2F3B1E">
+<span style="width: 24px; height: 24px; flex-shrink: 0; box-sizing: border-box; border-radius: 7px; border: 2px solid {{boxBorder}}; background: {{boxBg}}; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><sc-if value="{{agree}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if></span>
+<span style="font-size: 14px; line-height: 1.45">Ich habe die <a href="#">Datenschutzerklärung</a> gelesen und bin einverstanden.</span>
+</button>
+<sc-if value="{{agreeError}}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 0 0; font-size: 13px; font-weight: 700; color: #9A3412">Bitte setz zuerst das Häkchen.</p></sc-if>
+<button onClick="{{confirm}}" style="margin-top: 10px; width: 100%; min-height: 50px; border-radius: 14px; border: none; background: #557A2C; color: #FFFFFF; font-size: 15px; font-weight: 800">Zustimmen</button>
+</div>
+</sc-if>
+<sc-if value="{{consented}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 16px; padding: 12px 14px; background: #E2EDD3; color: #3E5620; font-size: 14px; font-weight: 700; line-height: 1.45">Danke! [Name] kann jetzt loslegen. Du kannst deine Zustimmung jederzeit in den Einstellungen zurückziehen.</div>
+</sc-if>
+
+<div style="border-radius: 18px; padding: 14px 16px; background: #FCE7C4; color: #6B3F08">
+<p style="margin: 0; font-size: 14px; font-weight: 800">Was die Fachwelt sagt</p>
+<p style="margin: 4px 0 0; font-size: 13px; line-height: 1.5">Die Deutsche Gesellschaft für Ernährung spricht für Kinder und Jugendliche weder eine Empfehlung für noch gegen vegane Ernährung aus, weil es noch zu wenige Studien gibt. Sie rät zu besonders gutem Wissen und einer Ernährungsberatung durch Fachkräfte.</p>
+</div>
+
+<sc-for list="{{sections}}" as="x" hint-placeholder-count="7">
+<div style="background: #FFFFFF; border: 1px solid #E6DFCB; border-radius: 18px">
+<button onClick="{{x.toggle}}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border: none; background: transparent; text-align: left; color: #2F3B1E">
+<span style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; background: {{x.iconBg}}; color: {{x.iconFg}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">{{x.num}}</span>
+<span style="flex: 1; font-size: 16px; font-weight: 800">{{x.title}}</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E6A4C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{x.chevron}}"></path></svg>
+</button>
+<sc-if value="{{x.open}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 16px 14px 62px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{x.points}}" as="p" hint-placeholder-count="3">
+<p style="margin: 0; font-size: 14px; line-height: 1.5"><b>{{p.head}}</b> {{p.text}}</p>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+
+<div style="background: #FFFFFF; border: 1px solid #E6DFCB; border-radius: 18px; padding: 14px 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<p style="margin: 0; font-size: 16px; font-weight: 800">Was [Name] gerade ausprobiert</p>
+<span style="font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #E7EED9; color: #3E5620">mit Erlaubnis</span>
+</div>
+<p style="margin: 6px 0 10px; font-size: 13px; line-height: 1.45; color: #5E6A4C">[Name] hat entschieden, dass du das sehen darfst. Keine Kontrolle, nur zum Mitreden.</p>
+<p style="margin: 0; font-size: 15px; font-weight: 800">Level 2: Aufstriche und Snacks</p>
+<p style="margin: 2px 0 0; font-size: 14px; color: #5E6A4C">2 von 4 Aufgaben geschafft · gerade dabei: Haferdrink im Kakao</p>
+<p style="margin: 10px 0 0; font-size: 14px; line-height: 1.45"><b>Idee:</b> Kocht diese Woche zusammen die Linsen-Bolognese. Die schmeckt der ganzen Familie.</p>
+</div>
+
+<a href="Main.dc.html" style="min-height: 50px; border-radius: 14px; background: #557A2C; color: #FFFFFF; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Familienrezepte ansehen</a>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5E6A4C">Saku ersetzt keine ärztliche Beratung. Bei Fragen zur Gesundheit deines Kindes sprich mit der Kinderärztin oder dem Kinderarzt.</p>
+</div>
+
+</div></template>
+<script type="text/plain" id="dc-logic">
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var s = this.state || {};
+    var openSec = s.openSec !== undefined ? s.openSec : 1;
+    var defs = [
+      ['Erst mal durchatmen', [
+        ['Das ist oft Tierliebe.', 'Viele Kinder wollen keine Tiere essen, weil sie Tiere mögen. Das ist etwas Schönes.'],
+        ['Gemeinsam statt dagegen.', 'Verbote führen oft zu Streit oder heimlichem Weglassen. Besser: zuhören und zusammen planen.'],
+        ['Schritt für Schritt ist okay.', 'Pflanzenbetont oder vegetarisch ist schon ein großer Schritt. Saku geht genau so vor.']
+      ]],
+      ['Diese Nährstoffe sind wichtig', [
+        ['Vitamin B12:', 'muss bei veganer Ernährung immer ergänzt werden. Die richtige Menge für Kinder klärst du mit dem Kinderarzt.'],
+        ['Eisen und Kalzium:', 'aus Hülsenfrüchten, Vollkorn, grünem Gemüse und angereicherten Pflanzendrinks.'],
+        ['Jod, Omega-3, Vitamin D:', 'Jodsalz verwenden, Algenöl als Omega-3-Quelle, Vitamin D vor allem im Winter.'],
+        ['Eiweiß:', 'Linsen, Bohnen, Tofu und Nüsse über den Tag verteilt.']
+      ]],
+      ['Zum Kinderarzt', [
+        ['Vorher Bescheid sagen.', 'Erzähl der Praxis, dass dein Kind vegan essen möchte.'],
+        ['Blutwerte im Blick.', 'Zum Beispiel B12, Ferritin (Eisen) und Vitamin D. Die Arzt-Checkliste in Saku hilft dabei.'],
+        ['Ernährungsberatung.', 'Fragt nach einer qualifizierten Beratung. Die Krankenkasse übernimmt das manchmal anteilig.']
+      ]],
+      ['Alltag mit Kind', [
+        ['Schule und Kita:', 'Frag nach dem vegetarischen oder veganen Essen. Viele Küchen bieten es inzwischen an.'],
+        ['Kindergeburtstag:', 'Eine eigene Kleinigkeit mitgeben oder vorher kurz mit den Eltern sprechen.'],
+        ['Oma und Opa:', 'Ein gemeinsames Rezept zum Ausprobieren nimmt oft die Skepsis.'],
+        ['Brotdose:', 'Hummus, Erdnussbutter, Gemüsesticks, Obst und Vollkornbrot.']
+      ]],
+      ['Familienrezepte', [
+        ['Für alle statt extra:', 'Linsen-Bolognese, Chili sin Carne oder Kartoffel-Gemüse-Pfanne schmecken der ganzen Familie.'],
+        ['Zusammen kochen:', 'Kinder essen lieber, was sie selbst gemacht haben.']
+      ]],
+      ['Wann zum Arzt?', [
+        ['Bitte zum Kinderarzt, wenn', 'dein Kind sehr müde oder blass ist, sich schlecht konzentriert, über Kribbeln in Händen oder Füßen klagt oder kaum wächst.'],
+        ['Auch wichtig:', 'Wenn dein Kind immer weniger isst, viele Lebensmittel weglässt oder deutlich abnimmt, sprich mit der Kinderärztin oder dem Kinderarzt.']
+      ]]
+    ];
+    var sections = defs.map(function (d, i) {
+      var n = i + 1;
+      var open = openSec === n;
+      return {
+        num: n, title: d[0], open: open,
+        chevron: open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6',
+        iconBg: n === 6 ? '#FBE3D6' : '#E7EED9', iconFg: n === 6 ? '#9A3412' : '#3E5620',
+        toggle: function () { self.setState({ openSec: open ? 0 : n }); },
+        points: d[1].map(function (p) { return { head: p[0], text: p[1] }; })
+      };
+    });
+    var agree = !!s.agree;
+    return {
+      needsConsent: !s.consented, consented: !!s.consented,
+      agree: agree, boxBg: agree ? '#557A2C' : 'transparent', boxBorder: agree ? '#557A2C' : '#E6DFCB',
+      toggleAgree: function () { self.setState({ agree: !agree, agreeError: false }); },
+      agreeError: !!s.agreeError,
+      confirm: function () { if (!agree) { self.setState({ agreeError: true }); return; } self.setState({ consented: true }); },
+      sections: sections
+    };
+  }
+}
+</script>
+<script>window.SAKU_STORE_KEY = "saku-eltern.html"; window.SAKU_LINKS = {"Main.dc.html": "index.html", "Anmeldung.dc.html": "anmeldung.html", "Eltern.dc.html": "eltern.html"};</script>
+<script>(function () {
+  var STORE_KEY = window.SAKU_STORE_KEY || 'saku';
+  var tplEl = document.getElementById('dc-template');
+  var root = document.getElementById('app');
+  var params = new URLSearchParams(location.search);
+  if (params.get('reset') === '1') { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+
+  function DCLogic() { this.props = {}; this.state = {}; }
+  DCLogic.prototype.setState = function (o) {
+    var n = {}; var k;
+    for (k in this.state) { n[k] = this.state[k]; }
+    for (k in o) { n[k] = o[k]; }
+    this.state = n;
+    var navKeys = ['tab', 'recipe', 'tracker', 'arzt', 'gesund', 'submitOpen', 'step', 'seg', 'recSeg', 'arztShow'];
+    for (k in o) { if (navKeys.indexOf(k) >= 0) { resetScroll = true; } }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(this.state)); } catch (e) {}
+    scheduleRender();
+  };
+  DCLogic.prototype.forceUpdate = function () { scheduleRender(); };
+
+  var Component = new Function('DCLogic', document.getElementById('dc-logic').textContent + '\nreturn Component;')(DCLogic);
+  var comp = new Component();
+  comp.props = {};
+  try { var saved = localStorage.getItem(STORE_KEY); if (saved) { comp.state = JSON.parse(saved) || {}; } } catch (e) { comp.state = {}; }
+
+  function literal(p) {
+    if (p === 'true') return { v: true };
+    if (p === 'false') return { v: false };
+    if (p === 'null') return { v: null };
+    if (/^-?\d+(\.\d+)?$/.test(p)) return { v: parseFloat(p) };
+    if (/^'.*'$|^".*"$/.test(p)) return { v: p.slice(1, -1) };
+    return null;
+  }
+  function lookup(path, scopes) {
+    path = path.trim();
+    var lit = literal(path); if (lit) return lit.v;
+    var parts = path.split('.');
+    for (var i = scopes.length - 1; i >= 0; i--) {
+      var sc = scopes[i];
+      if (sc && Object.prototype.hasOwnProperty.call(sc, parts[0])) {
+        var v = sc[parts[0]];
+        for (var j = 1; j < parts.length; j++) { if (v == null) return undefined; v = v[parts[j]]; }
+        return v;
+      }
+    }
+    return undefined;
+  }
+  var whole = /^\s*\{\{([^}]+)\}\}\s*$/;
+  function interp(str, scopes) {
+    return str.replace(/\{\{([^}]+)\}\}/g, function (m, p) { var v = lookup(p, scopes); return v == null ? '' : String(v); });
+  }
+
+  function renderNodes(nodes, parent, scopes) {
+    for (var i = 0; i < nodes.length; i++) { renderNode(nodes[i], parent, scopes); }
+  }
+  function renderNode(node, parent, scopes) {
+    if (node.nodeType === 3) { parent.appendChild(document.createTextNode(interp(node.nodeValue, scopes))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-if') {
+      var m = (node.getAttribute('value') || '').match(whole);
+      if (m && lookup(m[1], scopes)) { renderNodes(node.childNodes, parent, scopes); }
+      return;
+    }
+    if (tag === 'sc-for') {
+      var lm = (node.getAttribute('list') || '').match(whole);
+      var list = lm ? lookup(lm[1], scopes) : null;
+      var as = node.getAttribute('as') || 'item';
+      if (list && list.length) {
+        for (var i = 0; i < list.length; i++) {
+          var sc = {}; sc[as] = list[i]; sc.$index = i;
+          renderNodes(node.childNodes, parent, scopes.concat([sc]));
+        }
+      }
+      return;
+    }
+    var el = node.namespaceURI && node.namespaceURI !== 'http://www.w3.org/1999/xhtml'
+      ? document.createElementNS(node.namespaceURI, node.localName)
+      : document.createElement(node.localName);
+    var valueToSet = null;
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a];
+      var name = at.name;
+      if (name.indexOf('hint-') === 0) continue;
+      if (name.indexOf('on') === 0 && name.length > 2) {
+        var em = at.value.match(whole);
+        var fn = em ? lookup(em[1], scopes) : null;
+        if (typeof fn === 'function') {
+          var evt = name.slice(2);
+          if (evt === 'change' && (tag === 'input' || tag === 'textarea')) evt = 'input';
+          el.addEventListener(evt, fn);
+          if (evt === 'click' && tag === 'a') { /* keep navigation */ }
+        }
+        continue;
+      }
+      var val = interp(at.value, scopes);
+      if (name === 'href' && /\.dc\.html/.test(val)) { val = (window.SAKU_LINKS || {})[val] || val; }
+      if (name === 'value' && (tag === 'input' || tag === 'textarea' || tag === 'select')) { valueToSet = val; continue; }
+      el.setAttribute(name, val);
+    }
+    if (tag === 'input' && el.getAttribute('type') !== 'checkbox' && valueToSet === null) { valueToSet = ''; }
+    renderNodes(node.childNodes, el, scopes);
+    if (valueToSet !== null) { el.value = valueToSet; }
+    if (tag === 'a' && el.getAttribute('href') === '#') { el.addEventListener('click', function (e) { e.preventDefault(); }); }
+    parent.appendChild(el);
+  }
+
+  var pending = false;
+  var resetScroll = false;
+  function scheduleRender() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; render(); }); }
+  function render() {
+    var active = document.activeElement;
+    var activeId = active && active.id ? active.id : null;
+    var selStart = null, selEnd = null;
+    try { if (activeId) { selStart = active.selectionStart; selEnd = active.selectionEnd; } } catch (e) {}
+    var scrollers = resetScroll ? [] : Array.prototype.map.call(root.querySelectorAll('*'), function (n) { return n.scrollTop; });
+    if (resetScroll) { try { window.scrollTo(0, 0); } catch (e) {} }
+    resetScroll = false;
+    var vals;
+    try { vals = comp.renderVals(); } catch (e) { root.textContent = 'Fehler: ' + e.message; throw e; }
+    var frag = document.createDocumentFragment();
+    renderNodes(tplEl.content.childNodes, frag, [vals]);
+    root.innerHTML = '';
+    root.appendChild(frag);
+    var all = root.querySelectorAll('*');
+    for (var i = 0; i < all.length && i < scrollers.length; i++) { if (scrollers[i]) { all[i].scrollTop = scrollers[i]; } }
+    if (activeId) {
+      var n = document.getElementById(activeId);
+      if (n) { n.focus(); try { if (selStart !== null) n.setSelectionRange(selStart, selEnd); } catch (e) {} }
+    }
+  }
+  window.SAKU_RENDER = render;
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#557A2C">
+<title>Saku – Anmeldung</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-0.3px}
+a{color:#557A2C}a:hover{color:#3E5620}
+button{font-family:inherit;cursor:pointer}
+select{font-family:inherit}
+</style>
+
+
+<style>
+html,body{margin:0;background:#E9E3D3}
+#app{display:flex;justify-content:center}
+@media (max-width: 500px){ #app > div{width:100% !important;height:100dvh !important} body{background:transparent} }
+@media (min-width: 501px){ #app{padding:24px 0} #app > div{border-radius:36px;box-shadow:0 10px 40px rgba(0,0,0,.18)} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="dc-template"><div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; font-family: DM Sans, system-ui, sans-serif; background: #F6F1E4; color: #2F3B1E; overflow: hidden">
+
+<div style="display: flex; align-items: center; gap: 10px; padding: 20px 20px 8px; min-height: 44px">
+<sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{back}}" aria-label="Zurück" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E6DFCB; background: #FFFFFF; color: #2F3B1E; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</button>
+</sc-if>
+<div style="flex: 1; display: flex; gap: 6px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="6">
+<div style="flex: 1; height: 6px; border-radius: 999px; background: {{d.bg}}"></div>
+</sc-for>
+</div>
+</div>
+
+<div style="flex: 1; overflow-y: auto; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding-top: 80px">
+<svg width="96" height="96" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V17" stroke="#557A2C" stroke-width="2.4" stroke-linecap="round"></path><path d="M16 21c-4 0-7-2-8-6 4 0 7 2 8 6z" fill="#557A2C"></path><path d="M16 17c-3-1.5-4.5-4.5-3.5-9 2 1 3.2 2.6 3.5 4.2.3-1.6 1.5-3.2 3.5-4.2 1 4.5-.5 7.5-3.5 9z" fill="#F2A541"></path></svg>
+<h1 style="margin: 0; font-size: 44px; font-weight: 800; color: #3E5620">saku</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.5">Schritt für Schritt aufblühen.<br>In deinem Tempo, ohne Druck.</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5E6A4C">Ein paar kurze Fragen, damit Saku zu dir passt. Dauert eine Minute.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isAge}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 800">Wie alt bist du?</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5E6A4C">Damit Tipps und Aufgaben zu dir passen, zum Beispiel Kakao statt Kaffee.</p>
+<sc-for list="{{ages}}" as="o" hint-placeholder-count="3">
+<button onClick="{{o.pick}}" style="min-height: 60px; padding: 0 18px; border-radius: 16px; border: 2px solid {{o.border}}; background: {{o.bg}}; color: #2F3B1E; text-align: left; font-size: 17px; font-weight: 800">{{o.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isParents}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 800">Deine Eltern mit ins Boot holen</h1>
+<sc-if value="{{needParents}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5E6A4C">Weil du unter 16 bist, müssen deine Eltern kurz zustimmen. Sie bekommen dazu einen Ratgeber, damit ihr euch gemeinsam gut auskennt.</p></sc-if>
+<sc-if value="{{optionalParents}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5E6A4C">Ab 16 entscheidest du selbst. Trotzdem hilft es, wenn deine Eltern Bescheid wissen. Für sie gibt es einen eigenen Ratgeber.</p></sc-if>
+<sc-for list="{{parentWays}}" as="o" hint-placeholder-count="2">
+<button onClick="{{o.pick}}" style="min-height: 68px; padding: 10px 18px; border-radius: 16px; border: 2px solid {{o.border}}; background: {{o.bg}}; color: #2F3B1E; text-align: left">
+<span style="display: block; font-size: 16px; font-weight: 800">{{o.label}}</span>
+<span style="display: block; margin-top: 2px; font-size: 13px; color: #5E6A4C">{{o.hint}}</span>
+</button>
+</sc-for>
+<sc-if value="{{linkChosen}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border: 1px solid #E6DFCB; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 14px; font-weight: 800">Dein Eltern-Link</p>
+<p style="margin: 0; font-size: 14px; padding: 10px 12px; border-radius: 10px; background: #F6F1E4; color: #5E6A4C">saku.app/eltern/[Code]</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{copyLink}}" style="min-height: 44px; border-radius: 12px; border: 1px solid #E6DFCB; background: transparent; color: #2F3B1E; font-size: 14px; font-weight: 800">Kopieren</button>
+<button onClick="{{copyLink}}" style="min-height: 44px; border-radius: 12px; border: none; background: #557A2C; color: #FFFFFF; font-size: 14px; font-weight: 800">Teilen</button>
+</div>
+<sc-if value="{{copied}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; font-weight: 700; color: #3E5620">Link bereit. Du kannst schon loslegen, bis deine Eltern zugestimmt haben, speichert Saku nur das Nötigste.</p></sc-if>
+<a href="Eltern.dc.html" style="font-size: 14px; font-weight: 700">So sieht der Ratgeber für deine Eltern aus</a>
+</div>
+</sc-if>
+<sc-if value="{{hereChosen}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 16px; padding: 14px; background: #E2EDD3; color: #3E5620; font-size: 14px; line-height: 1.5">Super! Gib das Handy kurz deinen Eltern. Im nächsten Schritt sehen sie den Ratgeber und stimmen zu. <a href="Eltern.dc.html" style="font-weight: 800">Ratgeber öffnen</a></div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isDiet}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 800">Wie isst du gerade?</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5E6A4C">Kein richtig oder falsch. Saku sucht dir nur den passenden Startpunkt.</p>
+<sc-for list="{{diets}}" as="o" hint-placeholder-count="4">
+<button onClick="{{o.pick}}" style="min-height: 68px; padding: 10px 18px; border-radius: 16px; border: 2px solid {{o.border}}; background: {{o.bg}}; color: #2F3B1E; text-align: left">
+<span style="display: block; font-size: 17px; font-weight: 800">{{o.label}}</span>
+<span style="display: block; margin-top: 2px; font-size: 13px; color: #5E6A4C">{{o.hint}}</span>
+</button>
+</sc-for>
+<sc-if value="{{isVegan}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border: 1px solid #E6DFCB; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 16px; font-weight: 800">Stark! Seit wann ungefähr?</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="since-month" style="font-size: 13px; font-weight: 700">Monat</label>
+<select id="since-month" value="{{month}}" onChange="{{onMonth}}" style="min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid #E6DFCB; background: #F6F1E4; color: #2F3B1E; font-size: 15px">
+<option value="">Wählen</option><option value="1">Januar</option><option value="2">Februar</option><option value="3">März</option><option value="4">April</option><option value="5">Mai</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">August</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="since-year" style="font-size: 13px; font-weight: 700">Jahr</label>
+<select id="since-year" value="{{year}}" onChange="{{onYear}}" style="min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid {{yearBorder}}; background: #F6F1E4; color: #2F3B1E; font-size: 15px">
+<option value="">Wählen</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2015">2015</option><option value="2010">2010</option>
+</select>
+</div>
+</div>
+<sc-if value="{{yearError}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; font-weight: 700; color: #9A3412">Wähl zumindest das Jahr aus.</p></sc-if>
+<sc-if value="{{hasEstimate}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 14px; padding: 12px; background: #FCE7C4; color: #6B3F08">
+<p style="margin: 0; font-size: 14px; font-weight: 800">{{estimateTitle}}</p>
+<p style="margin: 2px 0 0; font-size: 13px; line-height: 1.45">{{estimateText}}</p>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isAllergy}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 800">Verträgst du etwas nicht?</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5E6A4C">Saku blendet dann passende Rezepte aus und schlägt andere Alternativen vor. Freiwillig, du kannst das später ändern.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{allergies}}" as="a" hint-placeholder-count="8">
+<button onClick="{{a.toggle}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid {{a.border}}; background: {{a.bg}}; color: {{a.fg}}; font-size: 15px; font-weight: 800">{{a.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: #5E6A4C">Allergien sind Gesundheitsdaten. Sie bleiben geschützt und werden nur für deine Vorschläge genutzt.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isMarket}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 800">Wo kaufst du meistens ein?</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5E6A4C">Dann zeigt Saku nur, was es in deinem Markt auch wirklich gibt.</p>
+<sc-for list="{{markets}}" as="m" hint-placeholder-count="4">
+<button onClick="{{m.pick}}" style="min-height: 60px; padding: 8px 18px; border-radius: 16px; border: 2px solid {{m.border}}; background: {{m.bg}}; color: #2F3B1E; text-align: left">
+<span style="display: block; font-size: 16px; font-weight: 800">{{m.label}}</span>
+<span style="display: block; margin-top: 2px; font-size: 13px; color: #5E6A4C">{{m.hint}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 800">{{doneTitle}}</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.5">{{doneText}}</p>
+<div style="background: #FFFFFF; border: 1px solid #E6DFCB; border-radius: 18px; padding: 4px 16px">
+<sc-for list="{{summary}}" as="x" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #E6DFCB">
+<span style="font-size: 14px; color: #5E6A4C">{{x.k}}</span>
+<span style="font-size: 14px; font-weight: 800; text-align: right">{{x.v}}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{veganHome}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 18px; padding: 14px 16px; background: #E2EDD3; color: #3E5620">
+<p style="margin: 0; font-size: 15px; font-weight: 800">Deine Startseite</p>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 1.5">Statt Level-Aufgaben siehst du vor allem neue Rezepte, Community-Posts, Markt-Funde und Empfehlungen. Und du kannst Einsteigern mit deinen Tipps helfen.</p>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+</div>
+
+<div style="padding: 12px 24px 28px; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{hasError}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; font-weight: 700; color: #9A3412; text-align: center">{{errorText}}</p></sc-if>
+<sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}"><button onClick="{{next}}" style="min-height: 56px; border-radius: 18px; border: none; background: #557A2C; color: #FFFFFF; font-size: 17px; font-weight: 800">{{nextLabel}}</button></sc-if>
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}"><a href="Main.dc.html" style="min-height: 56px; border-radius: 18px; background: #557A2C; color: #FFFFFF; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Zu meiner Startseite</a>
+<button onClick="{{restart}}" style="min-height: 44px; border: none; background: transparent; color: #5E6A4C; font-size: 14px; font-weight: 700">Anmeldung nochmal testen</button></sc-if>
+<sc-if value="{{canSkipStep}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{skipStep}}" style="min-height: 44px; border: none; background: transparent; color: #5E6A4C; font-size: 15px; font-weight: 700">Später</button>
+</sc-if>
+</div>
+
+</div></template>
+<script type="text/plain" id="dc-logic">
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var s = this.state || {};
+    var step = s.step || 0;
+    var needParents = s.age === 'u14' || s.age === '14';
+    var steps = (s.age && s.age !== '18') ? ['welcome', 'age', 'parents', 'diet', 'allergy', 'market', 'done'] : ['welcome', 'age', 'diet', 'allergy', 'market', 'done'];
+    var cur = steps[step];
+
+    function choice(list, key, extra) {
+      return list.map(function (o) {
+        var on = s[key] === o[0];
+        var r = { label: o[1], hint: o[2] || '', bg: on ? '#E2EDD3' : '#FFFFFF', border: on ? '#557A2C' : '#E6DFCB',
+          pick: function () { var u = {}; u[key] = o[0]; u.err = ''; if (extra) { extra(u, o[0]); } self.setState(u); } };
+        return r;
+      });
+    }
+    var ages = choice([['u14', 'Unter 14'], ['14', '14 oder 15'], ['16', '16 oder 17'], ['18', '18 oder älter']], 'age');
+    var parentWays = choice([['link', 'Link an meine Eltern schicken', 'Sie bekommen den Eltern-Ratgeber und stimmen dort zu.'], ['dabei', 'Meine Eltern sind gerade dabei', 'Sie können direkt hier zustimmen.']], 'pway');
+    var diets = choice([
+      ['alles', 'Ich esse alles', 'Du startest bei Level 1: Pflanzenmilch probieren.'],
+      ['wenig', 'Ich esse schon wenig Fleisch', 'Du startest bei Level 3, die ersten Level zählen als geschafft.'],
+      ['vegetarisch', 'Ich bin vegetarisch', 'Du startest bei Level 6: Eier und Backen.'],
+      ['vegan', 'Ich bin schon vegan', 'Du startest bei „Saku erblüht“.']
+    ], 'diet');
+    var isVegan = s.diet === 'vegan';
+
+    var nowM = 2026 * 12 + 11;
+    var months = 0;
+    if (s.year) { months = Math.max(0, nowM - (parseInt(s.year, 10) * 12 + (parseInt(s.month || '6', 10)))); }
+    var animals = Math.round(13.7 * months / 12);
+    var co2 = Math.round(1.8 * months / 12 * 10) / 10;
+    function unitText(n) {
+      var parts = [];
+      var d = Math.floor(n / 100), h = Math.floor(n / 10) % 10, c = n % 10;
+      if (d) parts.push(d + (d === 1 ? ' Dorf' : ' Dörfer'));
+      if (h) parts.push(h + (h === 1 ? ' Hof' : ' Höfe'));
+      if (c) parts.push(c + (c === 1 ? ' Huhn' : ' Hühner'));
+      return parts.length ? parts.join(', ') : 'dein erstes Ei';
+    }
+    var yrs = months / 12;
+    var since = yrs < 1 ? 'seit ' + months + (months === 1 ? ' Monat' : ' Monaten') : 'seit ca. ' + String(Math.round(yrs * 10) / 10).replace('.', ',') + ' Jahren';
+
+    var allergyDefs = ['Soja', 'Gluten', 'Nüsse', 'Erdnüsse', 'Sesam', 'Lupine', 'Sellerie', 'Senf'];
+    var al = s.al || {};
+    var allergies = allergyDefs.map(function (a) {
+      var on = !!al[a];
+      return { label: (on ? '✕ ' : '') + a, bg: on ? '#FBE3D6' : '#FFFFFF', fg: on ? '#9A3412' : '#2F3B1E', border: on ? '#9A3412' : '#E6DFCB',
+        toggle: function () { var c = {}; for (var k in al) { c[k] = al[k]; } c[a] = !on; self.setState({ al: c }); } };
+    });
+    var markets = choice([
+      ['edeka', 'Edeka [Ort]', '38 vegane Produkte gemeldet'],
+      ['netto', 'Netto [Ort]', '24 vegane Produkte gemeldet'],
+      ['rewe', 'Rewe [Ort]', '51 vegane Produkte gemeldet'],
+      ['andere', 'Anderen Markt suchen', 'Nach Ort oder Postleitzahl']
+    ], 'market');
+
+    function validate() {
+      if (cur === 'age' && !s.age) return 'Wähl bitte dein Alter aus.';
+      if (cur === 'diet' && !s.diet) return 'Wähl aus, wie du gerade isst.';
+      if (cur === 'parents' && needParents && !s.pway) return 'Unter 16 brauchen wir deine Eltern. Wähl aus, wie.';
+      if (cur === 'diet' && isVegan && !s.year) { return 'Wähl zumindest das Jahr aus.'; }
+      return '';
+    }
+    var startText = { alles: 'Level 1', wenig: 'Level 3', vegetarisch: 'Level 6', vegan: 'Saku erblüht' }[s.diet] || '–';
+    var marketText = { edeka: 'Edeka [Ort]', netto: 'Netto [Ort]', rewe: 'Rewe [Ort]', andere: 'Später festlegen' }[s.market] || 'Später festlegen';
+    var alList = allergyDefs.filter(function (a) { return al[a]; });
+    var ageText = { u14: 'Unter 14', '14': '14 oder 15', '16': '16 oder 17', '18': '18 oder älter' }[s.age] || '–';
+    var summary = [{ k: 'Alter', v: ageText }, { k: 'Dein Start', v: startText }];
+    if (isVegan) { summary.push({ k: 'Vegan', v: since }); summary.push({ k: 'Geschätzt bewirkt', v: unitText(animals) + ' · ca. ' + String(co2).replace('.', ',') + ' t CO₂' }); }
+    if (s.age && s.age !== '18') { summary.push({ k: 'Eltern', v: s.pway === 'link' ? 'Link geschickt, Zustimmung offen' : (s.pway === 'dabei' ? 'Zugestimmt' : 'Nicht eingeladen') }); }
+    summary.push({ k: 'Allergien', v: alList.length ? alList.join(', ') : 'keine angegeben' });
+    summary.push({ k: 'Markt', v: marketText });
+
+    var dots = steps.slice(1).map(function (x, i) { return { bg: i < step ? '#557A2C' : '#E6DFCB' }; });
+
+    return {
+      isParents: cur === 'parents', needParents: needParents, optionalParents: !needParents,
+      parentWays: parentWays, linkChosen: s.pway === 'link', hereChosen: s.pway === 'dabei',
+      copied: !!s.copied, copyLink: function () { self.setState({ copied: true }); },
+      isWelcome: cur === 'welcome', isAge: cur === 'age', isDiet: cur === 'diet', isAllergy: cur === 'allergy', isMarket: cur === 'market', isDone: cur === 'done',
+      canBack: step > 0 && cur !== 'done',
+      back: function () { self.setState({ step: step - 1, err: '' }); },
+      dots: dots,
+      ages: ages, diets: diets, isVegan: isVegan,
+      month: s.month || '', year: s.year || '',
+      onMonth: function (e) { self.setState({ month: e.target.value }); },
+      onYear: function (e) { self.setState({ year: e.target.value, err: '' }); },
+      yearError: isVegan && s.err === 'Wähl zumindest das Jahr aus.', yearBorder: (isVegan && s.err && !s.year) ? '#9A3412' : '#E6DFCB',
+      hasEstimate: isVegan && !!s.year,
+      estimateTitle: 'Geschätzt: ' + unitText(animals),
+      estimateText: 'Und ca. ' + String(co2).replace('.', ',') + ' t CO₂ weniger. Diese Schätzung siehst du dann in deinem Zähler.',
+      allergies: allergies, markets: markets,
+      doneTitle: isVegan ? 'Willkommen, Profi!' : 'Los geht’s!',
+      doneText: isVegan ? 'Schön, dass du dabei bist. Dein Zähler startet nicht bei null, sondern mit allem, was du schon bewirkt hast.' : 'Dein Weg ist bereit. Jeder kleine Schritt zählt, und du bestimmst das Tempo.',
+      summary: summary, veganHome: isVegan,
+      hasError: !!s.err && !(isVegan && cur === 'diet' && s.err === 'Wähl zumindest das Jahr aus.'), errorText: s.err || '',
+      nextLabel: cur === 'welcome' ? 'Los geht’s' : (cur === 'done' ? 'Zu meiner Startseite' : 'Weiter'),
+      next: function () {
+        if (cur === 'done') { self.setState({ step: 0, err: '' }); return; }
+        var e = validate();
+        if (e) { self.setState({ err: e }); return; }
+        self.setState({ step: step + 1, err: '' });
+      },
+      notDone: cur !== 'done',
+      restart: function () { self.setState({ step: 0, err: '' }); },
+      canSkipStep: cur === 'allergy' || cur === 'market' || (cur === 'parents' && !needParents),
+      skipStep: function () { self.setState({ step: step + 1, err: '' }); }
+    };
+  }
+}
+</script>
+<script>window.SAKU_STORE_KEY = "saku-anmeldung.html"; window.SAKU_LINKS = {"Main.dc.html": "index.html", "Anmeldung.dc.html": "anmeldung.html", "Eltern.dc.html": "eltern.html"};</script>
+<script>(function () {
+  var STORE_KEY = window.SAKU_STORE_KEY || 'saku';
+  var tplEl = document.getElementById('dc-template');
+  var root = document.getElementById('app');
+  var params = new URLSearchParams(location.search);
+  if (params.get('reset') === '1') { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+
+  function DCLogic() { this.props = {}; this.state = {}; }
+  DCLogic.prototype.setState = function (o) {
+    var n = {}; var k;
+    for (k in this.state) { n[k] = this.state[k]; }
+    for (k in o) { n[k] = o[k]; }
+    this.state = n;
+    var navKeys = ['tab', 'recipe', 'tracker', 'arzt', 'gesund', 'submitOpen', 'step', 'seg', 'recSeg', 'arztShow'];
+    for (k in o) { if (navKeys.indexOf(k) >= 0) { resetScroll = true; } }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(this.state)); } catch (e) {}
+    scheduleRender();
+  };
+  DCLogic.prototype.forceUpdate = function () { scheduleRender(); };
+
+  var Component = new Function('DCLogic', document.getElementById('dc-logic').textContent + '\nreturn Component;')(DCLogic);
+  var comp = new Component();
+  comp.props = {};
+  try { var saved = localStorage.getItem(STORE_KEY); if (saved) { comp.state = JSON.parse(saved) || {}; } } catch (e) { comp.state = {}; }
+
+  function literal(p) {
+    if (p === 'true') return { v: true };
+    if (p === 'false') return { v: false };
+    if (p === 'null') return { v: null };
+    if (/^-?\d+(\.\d+)?$/.test(p)) return { v: parseFloat(p) };
+    if (/^'.*'$|^".*"$/.test(p)) return { v: p.slice(1, -1) };
+    return null;
+  }
+  function lookup(path, scopes) {
+    path = path.trim();
+    var lit = literal(path); if (lit) return lit.v;
+    var parts = path.split('.');
+    for (var i = scopes.length - 1; i >= 0; i--) {
+      var sc = scopes[i];
+      if (sc && Object.prototype.hasOwnProperty.call(sc, parts[0])) {
+        var v = sc[parts[0]];
+        for (var j = 1; j < parts.length; j++) { if (v == null) return undefined; v = v[parts[j]]; }
+        return v;
+      }
+    }
+    return undefined;
+  }
+  var whole = /^\s*\{\{([^}]+)\}\}\s*$/;
+  function interp(str, scopes) {
+    return str.replace(/\{\{([^}]+)\}\}/g, function (m, p) { var v = lookup(p, scopes); return v == null ? '' : String(v); });
+  }
+
+  function renderNodes(nodes, parent, scopes) {
+    for (var i = 0; i < nodes.length; i++) { renderNode(nodes[i], parent, scopes); }
+  }
+  function renderNode(node, parent, scopes) {
+    if (node.nodeType === 3) { parent.appendChild(document.createTextNode(interp(node.nodeValue, scopes))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-if') {
+      var m = (node.getAttribute('value') || '').match(whole);
+      if (m && lookup(m[1], scopes)) { renderNodes(node.childNodes, parent, scopes); }
+      return;
+    }
+    if (tag === 'sc-for') {
+      var lm = (node.getAttribute('list') || '').match(whole);
+      var list = lm ? lookup(lm[1], scopes) : null;
+      var as = node.getAttribute('as') || 'item';
+      if (list && list.length) {
+        for (var i = 0; i < list.length; i++) {
+          var sc = {}; sc[as] = list[i]; sc.$index = i;
+          renderNodes(node.childNodes, parent, scopes.concat([sc]));
+        }
+      }
+      return;
+    }
+    var el = node.namespaceURI && node.namespaceURI !== 'http://www.w3.org/1999/xhtml'
+      ? document.createElementNS(node.namespaceURI, node.localName)
+      : document.createElement(node.localName);
+    var valueToSet = null;
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a];
+      var name = at.name;
+      if (name.indexOf('hint-') === 0) continue;
+      if (name.indexOf('on') === 0 && name.length > 2) {
+        var em = at.value.match(whole);
+        var fn = em ? lookup(em[1], scopes) : null;
+        if (typeof fn === 'function') {
+          var evt = name.slice(2);
+          if (evt === 'change' && (tag === 'input' || tag === 'textarea')) evt = 'input';
+          el.addEventListener(evt, fn);
+          if (evt === 'click' && tag === 'a') { /* keep navigation */ }
+        }
+        continue;
+      }
+      var val = interp(at.value, scopes);
+      if (name === 'href' && /\.dc\.html/.test(val)) { val = (window.SAKU_LINKS || {})[val] || val; }
+      if (name === 'value' && (tag === 'input' || tag === 'textarea' || tag === 'select')) { valueToSet = val; continue; }
+      el.setAttribute(name, val);
+    }
+    if (tag === 'input' && el.getAttribute('type') !== 'checkbox' && valueToSet === null) { valueToSet = ''; }
+    renderNodes(node.childNodes, el, scopes);
+    if (valueToSet !== null) { el.value = valueToSet; }
+    if (tag === 'a' && el.getAttribute('href') === '#') { el.addEventListener('click', function (e) { e.preventDefault(); }); }
+    parent.appendChild(el);
+  }
+
+  var pending = false;
+  var resetScroll = false;
+  function scheduleRender() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; render(); }); }
+  function render() {
+    var active = document.activeElement;
+    var activeId = active && active.id ? active.id : null;
+    var selStart = null, selEnd = null;
+    try { if (activeId) { selStart = active.selectionStart; selEnd = active.selectionEnd; } } catch (e) {}
+    var scrollers = resetScroll ? [] : Array.prototype.map.call(root.querySelectorAll('*'), function (n) { return n.scrollTop; });
+    if (resetScroll) { try { window.scrollTo(0, 0); } catch (e) {} }
+    resetScroll = false;
+    var vals;
+    try { vals = comp.renderVals(); } catch (e) { root.textContent = 'Fehler: ' + e.message; throw e; }
+    var frag = document.createDocumentFragment();
+    renderNodes(tplEl.content.childNodes, frag, [vals]);
+    root.innerHTML = '';
+    root.appendChild(frag);
+    var all = root.querySelectorAll('*');
+    for (var i = 0; i < all.length && i < scrollers.length; i++) { if (scrollers[i]) { all[i].scrollTop = scrollers[i]; } }
+    if (activeId) {
+      var n = document.getElementById(activeId);
+      if (n) { n.focus(); try { if (selStart !== null) n.setSelectionRange(selStart, selEnd); } catch (e) {} }
+    }
+  }
+  window.SAKU_RENDER = render;
+  render();
+})();
+</script>
+</body>
+</html>
